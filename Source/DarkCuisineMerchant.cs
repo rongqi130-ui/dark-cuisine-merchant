@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using UnityEngine;
 public class DarkCuisineMod : IMod {
  GameObject root;
@@ -7,41 +7,42 @@ public class DarkCuisineMod : IMod {
   if(root!=null)return;
   ModHelper.AddStartingScenario("dark.cuisine.merchant","dark_cuisine_start",
    ()=>"黑暗料理商",
-   ()=>"在原版当铺经营基础上采购食材、制作料理；顾客事件与调查仍在开发。",
-   new System.Func<string>[] {()=> "夜间前往料理供货商，购买工作台和食材",()=> "使用料理工作台制作正常与黑心料理"},
-   null,"icons_apprentice",()=>"扩展玩法 · 试玩版",StartingScenario.TagTone.Positive,false,false);
+   ()=>"经营当铺之余采购食材、制作料理。正常料理安稳经营；黑暗料理可能带来顾客投诉与调查。",
+   new System.Func<string>[] {()=> "新开局免费获得料理工作台",()=> "夜间向料理供货商领取食材并采购",()=> "制作料理并关注顾客反馈与调查"},
+   null,"icons_apprentice",()=>"扩展玩法 · 黑暗料理商",StartingScenario.TagTone.Positive,false,false);
   DarkCuisineMarket.Register();
-  DarkCuisineCharacters.Register();DarkCuisineStoryEvents.Register();
-  DarkCuisineGuestDependency.Register();
+  DarkCuisineCharacters.Register();DarkCuisineStoryEvents.Register();DarkCuisineOriginalEvents.Register();DarkCuisineMelonDoorNote.Register();
+  DarkCuisineGuestDependency.Register();DarkCuisinePenalty.Register();DarkCuisineWildServices.Register();
+  ModHook.OnGameLoadedNormal+=DarkCuisinePricing.RefreshOwned;ModHook.OnWakingUpLate+=DarkCuisinePricing.RefreshOwned;
   ModHook.OnHandlingNightlyServicesLate+=DarkCuisineNightEvents.Run;
   ModHook.OnModItemDirectoryInit+=RegisterItems;ModHook.OnModAssetsLoaded+=ScaleIcons;root=new GameObject("DarkCuisineMerchant");Object.DontDestroyOnLoad(root);root.AddComponent<DarkCuisineMenu>();}
  void ScaleIcons(LoadedMod mod){DarkCuisineIcons.Prepare(mod);}
- void RegisterItems(ModItemDirectory dir){dir.Add("dark_cuisine_rat_soup",()=>CreateSoup(dir));dir.Add("dark_cuisine_fruit_milk",()=>CreateFruitMilk(dir));dir.Add("dark_cuisine_cheese_soup",()=>CreateCheeseSoup(dir));dir.Add("dc_kitchen_station",()=>DarkCuisineRecipes.CreateStation(dir));dir.Add("dc_ing_rat_patty",()=>DarkCuisineRecipes.CreateProcessed(dir,"鼠肉肉排","鼠肉经切碎、压制和煎制后的半成品。"));dir.Add("dc_ing_rat_mince",()=>DarkCuisineRecipes.CreateProcessed(dir,"鼠肉碎","鼠肉经切碎后的半成品。"));DarkCuisineRecipes.Register(dir);}
+ void RegisterItems(ModItemDirectory dir){dir.Add(DarkCuisineWatermelon.Unripe,()=>DarkCuisineWatermelon.Create(dir,false));dir.Add(DarkCuisineWatermelon.Ripe,()=>DarkCuisineWatermelon.Create(dir,true));dir.Add(DarkCuisineRat.MorselId,()=>DarkCuisineRat.Create(dir,true));dir.Add(DarkCuisineRat.MeatId,()=>DarkCuisineRat.Create(dir,false));dir.Add("dark_cuisine_rat_soup",()=>CreateSoup(dir));dir.Add("dark_cuisine_fruit_milk",()=>CreateFruitMilk(dir));dir.Add("dark_cuisine_cheese_soup",()=>CreateCheeseSoup(dir));dir.Add("dc_kitchen_station",()=>DarkCuisineRecipes.CreateStation(dir));dir.Add("dc_ing_rat_patty",()=>DarkCuisineRecipes.CreateProcessed(dir,"鼠肉肉排","鼠肉经切碎、压制和煎制后的半成品。"));dir.Add("dc_ing_rat_mince",()=>DarkCuisineRecipes.CreateProcessed(dir,"鼠肉碎","鼠肉经切碎后的半成品。"));DarkCuisineRecipes.Register(dir);}
  static GameItem CreateSoup(ModItemDirectory dir){
   GameItem item=dir.Empty().SetName("特制肉汤").SetSpriteAndShape("Items/items_food","cup_noodle");
   item.useSpriteFromMod=true;item.SetSprite("dark.cuisine.merchant","rat_soup");
-  item.unitValue=200;item.shortDescription="料理成品｜用鼠肉和瓶装水熬制的浓汤。食材来源有些可疑。";item.SetGameItemType("FOOD");
-  FoodItemHelper.InitFoodItem(item,500,false,false);return item;
+  item.unitValue=DarkCuisinePricing.BaseValue("dark_cuisine_rat_soup");item.shortDescription="料理成品｜用鼠肉和瓶装水熬制的浓汤。食材来源有些可疑。";item.SetGameItemType("FOOD");
+  FoodItemHelper.InitFoodItem(item,500,false,false);DarkCuisineClassification.Mark(item);return item;
  }
  static GameItem CreateFruitMilk(ModItemDirectory dir){
   GameItem item=dir.Empty().SetName("奶香果饮").SetSpriteAndShape("Items/items_food","items_food_juice");
   item.useSpriteFromMod=true;item.SetSprite("dark.cuisine.merchant","fruit_milk");
-  item.unitValue=180;item.shortDescription="用牛奶和果汁调制的饮品。";item.SetGameItemType("FOOD");
+  item.unitValue=DarkCuisinePricing.BaseValue("dark_cuisine_fruit_milk");item.shortDescription="用牛奶和果汁调制的饮品。";item.SetGameItemType("FOOD");
   FoodItemHelper.InitFoodItem(item,400,false,false);return item;
  }
  static GameItem CreateCheeseSoup(ModItemDirectory dir){
   GameItem item=dir.Empty().SetName("芝士肉汤").SetSpriteAndShape("Items/items_food","cup_noodle");
-  item.unitValue=230;item.shortDescription="料理成品｜生肉、奶酪与瓶装水熬制的浓汤。";item.SetGameItemType("FOOD");
+  item.unitValue=DarkCuisinePricing.BaseValue("dark_cuisine_cheese_soup");item.shortDescription="料理成品｜生肉、奶酪与瓶装水熬制的浓汤。";item.SetGameItemType("FOOD");
   FoodItemHelper.InitFoodItem(item,550,false,false);return item;
  }
- public void OnDisable(){DarkCuisineCharacters.Unregister();DarkCuisineStoryEvents.Unregister();DarkCuisineGuestDependency.Unregister();ModHook.OnHandlingNightlyServicesLate-=DarkCuisineNightEvents.Run;KitchenCraftSafety.Clear();ModHelper.RemoveAfterhourLocations("dark.cuisine.merchant");ModHelper.RemoveStartingScenarios("dark.cuisine.merchant");ModHook.OnModItemDirectoryInit-=RegisterItems;ModHook.OnModAssetsLoaded-=ScaleIcons;if(root!=null)Object.Destroy(root);root=null;}
+ public void OnDisable(){DarkCuisinePortraits.Clear();DarkCuisineCharacters.Unregister();DarkCuisineMelonDoorNote.Unregister();DarkCuisineOriginalEvents.Unregister();DarkCuisineStoryEvents.Unregister();DarkCuisineGuestDependency.Unregister();DarkCuisinePenalty.Unregister();DarkCuisineWildServices.Unregister();DarkCuisineMarket.Unregister();ModHook.OnGameLoadedNormal-=DarkCuisinePricing.RefreshOwned;ModHook.OnWakingUpLate-=DarkCuisinePricing.RefreshOwned;ModHook.OnHandlingNightlyServicesLate-=DarkCuisineNightEvents.Run;KitchenCraftSafety.Clear();ModHelper.RemoveAfterhourLocations("dark.cuisine.merchant");ModHelper.RemoveStartingScenarios("dark.cuisine.merchant");ModHook.OnModItemDirectoryInit-=RegisterItems;ModHook.OnModAssetsLoaded-=ScaleIcons;if(root!=null)Object.Destroy(root);root=null;}
 }
 public class DarkCuisineMenu : MonoBehaviour {
  bool open;int page;string status="";Font font;Vector2 scroll;Rect box=new Rect(40,70,580,470);
  void Start(){font=Font.CreateDynamicFontFromOSFont(new string[]{"Microsoft YaHei","Arial"},16);}
  void Update(){if(Input.GetKeyDown(KeyCode.F9)){open=!open;if(open)RefreshExisting();}}
  void RefreshExisting(){try{var e=EmporiumEntry.Instance;if(e==null)return;RefreshInventory(e.invElement);RefreshInventory(e.frontInvinvElement);RefreshInventory(e.backInvinvElement);}catch(System.Exception ex){Debug.LogWarning("DarkCuisine refresh icons: "+ex.Message);}}
- void RefreshInventory(GameInventory inventory){if(inventory==null||inventory.childItems==null)return;foreach(var item in inventory.childItems){if(item==null||!GeneralHelper.IsItemOwned(item))continue;string icon=null;if(item.identifier=="dc_kitchen_station")icon="dc_kitchen_station";else if(item.identifier=="dark_cuisine_rat_soup")icon="rat_soup";else if(item.identifier=="dark_cuisine_fruit_milk")icon="fruit_milk";else {var tag=item.GetTagReadonly("MEAT_TYPE_TAG");if(tag!=null&&tag.GetString()=="ANIMAL_RAT")icon="rat_meat";}if(icon=="rat_meat"){string size=item.identifier=="small_raw_meat"?"小块":item.identifier=="raw_meat"?"大块":item.identifier=="small_morsel"?"碎块":item.identifier=="morsel"?"肉块":"食材";GeneralHelper.SetCustomName(item,"鼠肉（"+size+"）");item.shortDescription="料理原料｜来自老鼠的肉，可用于制作特制肉汤。";}else if(icon=="rat_soup"){GeneralHelper.SetCustomName(item,"特制肉汤");item.shortDescription="料理成品｜用鼠肉和瓶装水熬制的浓汤。食材来源有些可疑。";}if(icon!=null){item.useSpriteFromMod=true;item.SetSprite("dark.cuisine.merchant",icon);item.Validate();Debug.Log("[DarkCuisine interaction] "+item.identifier+" amount="+item.unitCount+" parent="+(item.parentInventory!=null)+" mayRemove="+item.MayRemove()+" maxRemove="+item.MaxNumRemove());}}}
+ void RefreshInventory(GameInventory inventory){if(inventory==null||inventory.childItems==null)return;foreach(var item in inventory.childItems){if(item==null||!GeneralHelper.IsItemOwned(item))continue;string icon=null;if(item.identifier=="dc_kitchen_station")icon=item.spritePath=="dc_kitchen_station_large"?"dc_kitchen_station_large":"dc_kitchen_station";else if(item.identifier=="dark_cuisine_rat_soup")icon="rat_soup";else if(item.identifier=="dark_cuisine_fruit_milk")icon="fruit_milk";else if(item.identifier==DarkCuisineRat.MorselId||item.identifier==DarkCuisineRat.MeatId)icon="rat_meat";if(icon=="rat_meat"){string size=(item.identifier=="small_raw_meat"||item.identifier==DarkCuisineRat.MeatId)?"小块":item.identifier=="raw_meat"?"大块":(item.identifier=="small_morsel"||item.identifier==DarkCuisineRat.MorselId)?"碎块":item.identifier=="morsel"?"肉块":"食材";GeneralHelper.SetCustomName(item,"鼠肉（"+size+"）");item.shortDescription="料理原料｜来自老鼠的肉，可用于制作特制肉汤。";}else if(icon=="rat_soup"){GeneralHelper.SetCustomName(item,"特制肉汤");item.shortDescription="黑暗料理｜用鼠肉和瓶装水熬制的浓汤。食材来源有些可疑。";DarkCuisineClassification.Mark(item);}if(icon!=null){item.useSpriteFromMod=true;item.SetSprite("dark.cuisine.merchant",icon);item.Validate();Debug.Log("[DarkCuisine interaction] "+item.identifier+" amount="+item.unitCount+" parent="+(item.parentInventory!=null)+" mayRemove="+item.MayRemove()+" maxRemove="+item.MaxNumRemove());}}}
  void OnGUI(){if(!open)return;var previous=GUI.skin.font;if(font!=null)GUI.skin.font=font;box=GUI.Window(827419,box,Draw,"黑暗料理商 · 料理测试");GUI.skin.font=previous;}
  void Draw(int id){
   GUILayout.BeginArea(new Rect(20,36,540,410));
@@ -51,7 +52,7 @@ public class DarkCuisineMenu : MonoBehaviour {
   if(!string.IsNullOrEmpty(status))GUILayout.Label(status,style);
   scroll=GUILayout.BeginScrollView(scroll);
   if(page==0){
-  GUILayout.Label("试玩配方：特制肉汤（鼠肉 ×1 + 瓶装水 ×1）",style);
+  GUILayout.Label("黑暗配方：特制肉汤（鼠肉 ×1 + 瓶装水 ×1）",style);
   if(GUILayout.Button("制作一份特制肉汤"))MakeSoup();
   GUILayout.Label("正常配方：奶香果饮（牛奶 ×1 + 果汁 ×1）",style);
   if(GUILayout.Button("制作一份奶香果饮"))MakeFruitMilk();
@@ -100,11 +101,11 @@ public class DarkCuisineMenu : MonoBehaviour {
     int water=Count(entry.invElement,"bottled_water");
     int milk=Count(entry.invElement,"processed_milk");
     GUILayout.Label("生肉："+meat+"  小块生肉："+smallMeat+"  肉块："+morsel+"\n鼠肉（各规格）："+rat+"  瓶装水："+water+"\n牛奶："+milk+"  奶酪："+cheese+"  果汁："+juice,style);
-    GUILayout.Label("以上均为游戏原版物品；鼠肉按来源标记识别，可能与其他肉类统计重复。",style);
-    GUILayout.Label("鼠肉汤使用原版鼠肉和瓶装水；收藏物品不会被消耗。",style);
+    GUILayout.Label("普通肉等为原版物品；鼠肉含模组独立材料和旧存档原版鼠肉。",style);
+    GUILayout.Label("鼠肉汤使用鼠肉和原版瓶装水；收藏物品不会被消耗。",style);
    }
   }catch(System.Exception){GUILayout.Label("库存暂不可读取。",style);}
-  GUILayout.Space(10);GUILayout.Label("顾客专属事件及独立成瘾机制仍在开发。",style);
+  GUILayout.Space(10);GUILayout.Label("快乐料理可能触发独立回访；投诉和调查请查看料理供货商的经营记录。",style);
   }
   GUILayout.EndScrollView();
   if(GUILayout.Button("关闭面板"))open=false;
@@ -115,7 +116,7 @@ public class DarkCuisineMenu : MonoBehaviour {
   try{
    var entry=EmporiumEntry.Instance;if(entry==null||entry.invElement==null){status="请先进入存档。";return;}
    bool rat=choice==1;
-   string id=rat?"small_raw_meat":choice==2?"bottled_water":choice==3?"processed_milk":choice==4?"processed_juice":choice==5?"raw_meat":"processed_cheese";
+   string id=rat?DarkCuisineRat.MeatId:choice==2?"bottled_water":choice==3?"processed_milk":choice==4?"processed_juice":choice==5?"raw_meat":"processed_cheese";
    result=ItemSpawner.Spawn(id);
    if(result==null){status="原版食材暂不可用，未扣款。";return;}
    if(rat){result.ModifyTag("MEAT_TYPE_TAG",t=>t.Enable().SetString("ANIMAL_RAT"),false);GeneralHelper.SetCustomName(result,"鼠肉（小块）");result.shortDescription="料理原料｜来自老鼠的肉，可用于制作特制肉汤。";result.useSpriteFromMod=true;result.SetSprite("dark.cuisine.merchant","rat_meat");}
@@ -174,7 +175,7 @@ public class DarkCuisineMenu : MonoBehaviour {
    foreach(var item in inv.childItems){
     if(item==null||item.unitCount<1||!GeneralHelper.IsItemOwned(item)||ItemPinHelper.IsPinned(item))continue;
     if(water==null && item.identifier=="bottled_water")water=item;
-    if(meat==null){var tag=item.GetTagReadonly("MEAT_TYPE_TAG");if(tag!=null&&tag.GetString()=="ANIMAL_RAT")meat=item;}
+    if(meat==null&&DarkCuisineRat.IsRat(item))meat=item;
    }
    if(meat==null||water==null){status="材料不足：需要库存中未收藏的鼠肉和瓶装水各 1 份。";return;}
    var result=ItemSpawner.Spawn("dark_cuisine_rat_soup");
@@ -188,7 +189,7 @@ public class DarkCuisineMenu : MonoBehaviour {
  }
  public void SetStatus(string message){status=message;}
  void ConsumeOne(GameItem item){item.SetAmount(item.unitCount-1);if(item.unitCount<=0)item.Destroy();}
- int CountRat(GameGridInventory inventory){int n=0;if(inventory==null||inventory.childItems==null)return 0;foreach(var item in inventory.childItems){if(item==null||!GeneralHelper.IsItemOwned(item))continue;var tag=item.GetTagReadonly("MEAT_TYPE_TAG");if(tag!=null && tag.GetString()=="ANIMAL_RAT")n+=item.unitCount;}return n;}
+ int CountRat(GameGridInventory inventory){int n=0;if(inventory==null||inventory.childItems==null)return 0;foreach(var item in inventory.childItems){if(item==null||!GeneralHelper.IsItemOwned(item))continue;if(DarkCuisineRat.IsRat(item))n+=item.unitCount;}return n;}
  int Count(GameGridInventory inventory,string id){int n=0;if(inventory==null||inventory.childItems==null)return 0;foreach(var item in inventory.childItems)if(item!=null && item.identifier==id && GeneralHelper.IsItemOwned(item))n+=item.unitCount;return n;}
  void OnDestroy(){if(font!=null)Object.Destroy(font);}
 }
@@ -196,14 +197,21 @@ public class DarkCuisineMenu : MonoBehaviour {
 [HarmonyPatch(typeof(PlayerStore),"SellItem")]
 public static class DarkCuisineSalePatch {
  static void Prefix(GameItem __0,out string __state){__state=__0==null?null:__0.identifier;}
- static void Postfix(PlayerStore __instance,string __state){
+ static void Postfix(PlayerStore __instance,GameItem __0,string __state,bool __runOriginal){
+  if(!__runOriginal)return;
+  DarkCuisineBulkSalePatch.MarkSingleSale(__0);
+  RecordSale(__instance,__state);
+ }
+ public static void RecordSale(PlayerStore __instance,string __state){
   DarkCuisineStoryEvents.RecordSale(__instance,__state);
+  DarkCuisineOriginalEvents.RecordSale(__instance,__state);
+  DarkCuisineMelonDoorNote.RecordSale(__instance,__state);
   if(string.IsNullOrEmpty(__state))return;
-  bool dark=__state=="dark_cuisine_rat_soup"||__state=="dc_food_special_burger"||__state=="dc_food_special_pasta"||__state=="dc_food_mixed_can"||__state=="dc_food_happy_drink"||__state=="dc_food_happy_pudding"||__state=="dc_food_happy_jelly"||__state=="dc_food_rat_fried_rice"||__state=="dc_food_rat_skewer"||__state=="dc_food_mystery_soup";
-  bool normal=__state=="dark_cuisine_fruit_milk"||__state=="dark_cuisine_cheese_soup";
+  bool dark=DarkCuisineClassification.IsDark(__state);
+  bool normal=__state=="dark_cuisine_fruit_milk"||__state=="dark_cuisine_cheese_soup"||DarkCuisineWatermelon.IsWatermelon(__state);
   foreach(var r in DarkCuisineRecipes.recipes)if(__state=="dc_food_"+r.id&&!dark){normal=true;break;}
   if(!dark&&!normal)return;
-  try{string key=dark?"sales_dark":"sales_normal";int count=ModHelper.GetModDataInt("dark.cuisine.merchant",key,0);ModHelper.SetModDataInt("dark.cuisine.merchant",key,count+1);if(__state=="dc_food_happy_drink"||__state=="dc_food_happy_pudding"||__state=="dc_food_happy_jelly"){int happy=ModHelper.GetModDataInt("dark.cuisine.merchant","happy_sales",0);ModHelper.SetModDataInt("dark.cuisine.merchant","happy_sales",happy+1);DarkCuisineGuestDependency.RecordSale(__instance,__state);}}
+  try{string key=dark?"sales_dark":"sales_normal";int count=ModHelper.GetModDataInt("dark.cuisine.merchant",key,0);ModHelper.SetModDataInt("dark.cuisine.merchant",key,count+1);if(__state=="dc_food_soaked_pudding"||__state=="dc_food_happy_drink"||__state=="dc_food_happy_pudding"||__state=="dc_food_happy_jelly"){int happy=ModHelper.GetModDataInt("dark.cuisine.merchant","happy_sales",0);ModHelper.SetModDataInt("dark.cuisine.merchant","happy_sales",happy+1);DarkCuisineGuestDependency.RecordSale(__instance,__state);}}
   catch(System.Exception e){Debug.LogWarning("DarkCuisine sale record: "+e.Message);}
  }
 }
@@ -214,10 +222,12 @@ public static class DarkCuisineIcons {
  const string ModId="dark.cuisine.merchant";
  public static void Prepare(LoadedMod mod){
   if(mod==null||mod.Manifest==null||mod.Manifest.ID!=ModId||mod.Sprites==null)return;
+  Fit(mod,"dc_watermelon_unripe","small_raw_meat");Fit(mod,"dc_watermelon_ripe","small_raw_meat");
   Fit(mod,"rat_meat","small_raw_meat");
   Fit(mod,"rat_soup","cup_noodle");
   Fit(mod,"fruit_milk","items_food_juice");
   Fit(mod,"dc_kitchen_station","cup_noodle");
+  Fit(mod,"dc_kitchen_station_large","cup_noodle");
   Fit(mod,"dc_ing_rat_patty","small_raw_meat");Fit(mod,"dc_ing_rat_mince","small_raw_meat");
   foreach(var recipe in DarkCuisineRecipes.recipes)Fit(mod,recipe.icon,DarkCuisineRecipes.RecipeTemplate(recipe));
   foreach(var supply in DarkCuisineRecipes.supplies)Fit(mod,"dc_ing_"+supply.id,DarkCuisineRecipes.SupplyTemplate(supply));
@@ -234,7 +244,7 @@ public static class DarkCuisineIcons {
    if(key.StartsWith("dc_"))RemoveEdgeBackground(pixels,sw,sh);
    for(int y=0;y<sh;y++)for(int x=0;x<sw;x++)if(pixels[y*sw+x].a>16){x0=Mathf.Min(x0,x);y0=Mathf.Min(y0,y);x1=Mathf.Max(x1,x);y1=Mathf.Max(y1,y);}
    if(x1<x0||y1<y0)return;
-   int w=Mathf.RoundToInt(native.rect.width),h=Mathf.RoundToInt(native.rect.height);
+   int w=key=="dc_kitchen_station_large"?64:Mathf.RoundToInt(native.rect.width),h=key=="dc_kitchen_station_large"?48:Mathf.RoundToInt(native.rect.height);
    if(w<2||h<2)return;
    // Crop transparent margins; preserve aspect ratio and leave one pixel padding.
    float scale=Mathf.Min((w-2f)/(x1-x0+1),(h-2f)/(y1-y0+1));
@@ -268,15 +278,30 @@ public static class DarkCuisineIcons {
  static int ColorDistance(Color32 a,Color32 b){return Mathf.Max(Mathf.Abs((int)a.r-b.r),Mathf.Max(Mathf.Abs((int)a.g-b.g),Mathf.Abs((int)a.b-b.b)));}
  public static void RepairHitArea(GameItemElement item){
   if(item==null||!item.useSpriteFromMod||item.spriteAtlasPath!=ModId)return;
-  if(item.spritePath!="rat_meat"&&item.spritePath!="rat_soup"&&item.spritePath!="fruit_milk"&&item.spritePath!="dc_kitchen_station"&&!DarkCuisineRecipes.IsIcon(item.spritePath)&&!item.spritePath.StartsWith("dc_ing_"))return;
+  if(item.spritePath!="rat_meat"&&item.spritePath!="rat_soup"&&item.spritePath!="fruit_milk"&&item.spritePath!="dc_watermelon_unripe"&&item.spritePath!="dc_watermelon_ripe"&&item.spritePath!="dc_kitchen_station"&&item.spritePath!="dc_kitchen_station_large"&&!DarkCuisineRecipes.IsIcon(item.spritePath)&&!item.spritePath.StartsWith("dc_ing_"))return;
   foreach(var mod in ModLoader.Mods)if(mod.Manifest!=null&&mod.Manifest.ID==ModId){Prepare(mod);break;}
   item.ValidatePartialSprite();
+  FitItemImageToGrid(item);
   // Only the item's bounded image receives clicks. Never bypass MayRemove or inventory locks.
   if(item.background!=null&&item.background.image!=null){
    item.background.image.raycastTarget=true;
    item.background.image.alphaHitTestMinimumThreshold=0f;
   }
   if(item.fakeBackground!=null&&item.fakeBackground.image!=null)item.fakeBackground.image.raycastTarget=false;
+ }
+ public static void FitItemImageToGrid(GameItemElement item){
+  if(item.modifiedShape==null||item.widthPixels<=0||item.heightPixels<=0)return;
+  var normal=item.background!=null?item.background.image:null;var ghost=item.fakeBackground!=null?item.fakeBackground.image:null;
+  if(normal==null)return;var size=normal.rectTransform.sizeDelta;if(size.x<=0||size.y<=0)return;
+  float scale=Mathf.Min(1f,Mathf.Min(item.widthPixels/size.x,item.heightPixels/size.y));
+  if(scale>=1f)return;normal.rectTransform.sizeDelta=size*scale;if(ghost!=null)ghost.rectTransform.sizeDelta=size*scale;
+ }
+}
+[HarmonyPatch(typeof(GameItemElement),"ValidatePartialSprite")]
+public static class DarkCuisineImageBoundsPatch {
+ static void Postfix(GameItemElement __instance){
+  if(__instance==null||!__instance.useSpriteFromMod||__instance.spriteAtlasPath!="dark.cuisine.merchant")return;
+  DarkCuisineIcons.FitItemImageToGrid(__instance);
  }
 }
 [HarmonyPatch(typeof(GameItemElement),"ValidateSelectLocked")]
@@ -288,7 +313,7 @@ public static class DarkCuisineRecipes {
  public class Recipe {public string id,name,icon,description;public string[] ingredients;public Recipe(string i,string n,string k,string d,params string[] a){id=i;name=n;icon=k;description=d;ingredients=a;}}
  public class Supply {public string id,name;public int price;public Supply(string i,string n,int p){id=i;name=n;price=p;}}
  public static readonly Supply[] supplies={
-  new Supply("bun","汉堡胚",35),new Supply("patty","上等肉排",100),new Supply("box","包装盒",15),new Supply("vegetable","蔬菜",35),new Supply("mushroom","食用蘑菇",40),new Supply("noodle","面条",35),new Supply("sauce","酱料",25),new Supply("rice","米饭",30),new Supply("fruit","营养果",45),new Supply("sugar","糖",15),new Supply("can","空罐",20),new Supply("concentrate","快乐水浓缩液",80),new Supply("cup","饮料杯",15)};
+  new Supply("bun","汉堡胚",8),new Supply("patty","上等肉排",35),new Supply("box","包装盒",3),new Supply("vegetable","蔬菜",8),new Supply("mushroom","食用蘑菇",10),new Supply("noodle","面条",8),new Supply("sauce","酱料",5),new Supply("rice","米饭",7),new Supply("fruit","营养果",15),new Supply("sugar","糖",3),new Supply("can","空罐",4),new Supply("concentrate","快乐水浓缩液",20),new Supply("cup","饮料杯",3)};
  public static readonly Recipe[] recipes={
   new Recipe("fried_rice","蔬菜炒饭","dc_fried_rice","料理成品｜用米饭与蔬菜炒制。","rice","vegetable"),
   new Recipe("vegetable_soup","蔬菜汤","dc_vegetable_soup","料理成品｜用蔬菜和水熬制。","vegetable","bottled_water"),
@@ -302,6 +327,12 @@ public static class DarkCuisineRecipes {
   new Recipe("rat_skewer","特制肉串","dc_rat_skewer","劣质料理｜用鼠肉制作并调味的肉串。","rat_mince","sauce"),
   new Recipe("mystery_soup","神秘蘑菇汤","dc_mystery_soup","劣质料理｜蘑菇汤里混入可疑的鼠肉碎。","mushroom","rat_mince","bottled_water"),
   new Recipe("happy_jelly","快乐牛奶冻","dc_happy_jelly","快乐料理｜牛奶冻里掺入快乐水浓缩液。","processed_milk","sugar","concentrate"),
+  new Recipe("boiled_burger","水煮汉堡","dc_boiled_burger","黑暗料理｜将整份汉堡水煮，面包湿软，汤中漂着碎屑。","food_burger","bottled_water"),
+  new Recipe("boiled_rat_burger","鼠肉水煮堡","dc_boiled_rat_burger","黑暗料理｜鼠肉汉堡浸在油腻的汤里。","food_special_burger","bottled_water"),
+  new Recipe("soup_bread","浓汤泡面包","dc_soup_bread","黑暗料理｜面包浸在可疑肉汤里。","bun","rat_soup"),
+  new Recipe("scrap_can","大杂烩罐头","dc_scrap_can","黑暗料理｜将鼠肉碎和蔬菜混合装罐。","rat_mince","vegetable","can"),
+  new Recipe("burnt_rice","黑锅焦饭","dc_burnt_rice","黑暗料理｜鼠肉碎和米饭烘烤过度，表面焦黑。","rice","rat_mince","sauce"),
+  new Recipe("soaked_pudding","快乐浸泡布丁","dc_soaked_pudding","快乐料理｜制成后的布丁再次加入快乐水浓缩液。","food_fruit_pudding","concentrate"),
   new Recipe("burger","肉排汉堡","dc_burger","料理成品｜汉堡胚夹着上等肉排。","bun","patty","box"),
   new Recipe("cheeseburger","奶酪汉堡","dc_cheeseburger","料理成品｜肉排与奶酪的组合。","bun","patty","processed_cheese","box"),
   new Recipe("meat_stew","暖心肉汤","dc_meat_stew","料理成品｜生肉和蔬菜熬成的热汤。","meat","vegetable","bottled_water"),
@@ -321,12 +352,13 @@ public static class DarkCuisineRecipes {
  }
  public static string SupplyTemplate(Supply s){return s.id=="concentrate"||s.id=="cup"||s.id=="sauce"?"items_food_juice":s.id=="can"?"cup_noodle":"small_raw_meat";}
  public static string RecipeTemplate(Recipe r){return (r.id=="happy_drink"||r.id=="fizzy_drink")?"items_food_juice":r.id=="burger"||r.id=="cheeseburger"||r.id=="special_burger"?"small_raw_meat":"cup_noodle";}
- public static string ProcessName(Recipe r){if(r.id=="burger"||r.id=="cheeseburger"||r.id=="special_burger")return "组装";if(r.id=="meat_stew"||r.id=="mushroom_soup")return "熬煮";if(r.id=="pasta"||r.id=="special_pasta")return "煮制";if(r.id=="cheese_rice")return "烘烤";if(r.id=="mixed_can")return "混合装罐";if(r.id=="happy_drink"||r.id=="fizzy_drink")return "调制";if(r.id=="fried_rice"||r.id=="rat_fried_rice")return "炒制";if(r.id=="vegetable_soup"||r.id=="mystery_soup")return "熬煮";if(r.id=="meat_can"||r.id=="fruit_can")return "装罐";if(r.id=="meat_skewer"||r.id=="rat_skewer"||r.id=="baked_mushroom")return "烘烤";return "凝制";}
- public static GameItem CreateProcessed(ModItemDirectory dir,string name,string description){var item=dir.Empty().SetName(name).SetSpriteAndShape("Items/items_food","small_raw_meat");item.useSpriteFromMod=true;item.SetSprite("dark.cuisine.merchant",name=="鼠肉碎"?"dc_ing_rat_mince":"dc_ing_rat_patty");item.unitValue=90;item.shortDescription="加工半成品｜"+description;item.SetGameItemType("FOOD");FoodItemHelper.InitFoodItem(item,300,false,false);return item;}
+ public static string ProcessName(Recipe r){if(r.id=="boiled_burger"||r.id=="boiled_rat_burger"||r.id=="soup_bread")return "水煮";if(r.id=="scrap_can")return "混合装罐";if(r.id=="burnt_rice")return "烘烤";if(r.id=="soaked_pudding")return "浸泡";if(r.id=="burger"||r.id=="cheeseburger"||r.id=="special_burger")return "组装";if(r.id=="meat_stew"||r.id=="mushroom_soup")return "熬煮";if(r.id=="pasta"||r.id=="special_pasta")return "煮制";if(r.id=="cheese_rice")return "烘烤";if(r.id=="mixed_can")return "混合装罐";if(r.id=="happy_drink"||r.id=="fizzy_drink")return "调制";if(r.id=="fried_rice"||r.id=="rat_fried_rice")return "炒制";if(r.id=="vegetable_soup"||r.id=="mystery_soup")return "熬煮";if(r.id=="meat_can"||r.id=="fruit_can")return "装罐";if(r.id=="meat_skewer"||r.id=="rat_skewer"||r.id=="baked_mushroom")return "烘烤";return "凝制";}
+ public static GameItem CreateProcessed(ModItemDirectory dir,string name,string description){var item=dir.Empty().SetName(name).SetSpriteAndShape("Items/items_food","small_raw_meat");item.useSpriteFromMod=true;item.SetSprite("dark.cuisine.merchant",name=="鼠肉碎"?"dc_ing_rat_mince":"dc_ing_rat_patty");item.unitValue=name=="鼠肉碎"?20:22;item.shortDescription="加工半成品｜"+description;item.SetGameItemType("FOOD");FoodItemHelper.InitFoodItem(item,300,false,false);return item;}
  public static GameItem CreateStation(ModItemDirectory dir){
   GameItem item=dir.Empty().SetName("料理工作台").SetSpriteAndShape("Items/items_food","cup_noodle");
-  item.useSpriteFromMod=true;item.SetSprite("dark.cuisine.merchant","dc_kitchen_station");
-  item.unitValue=500;item.shortDescription="料理设备｜便携灶台与砧板。放入食材，选择切碎、煎制、熬煮等食谱后制作。";
+  item.SetShape(new GridShapeBuilder().SetDataFill(4,3,1));
+  item.useSpriteFromMod=true;item.SetSprite("dark.cuisine.merchant","dc_kitchen_station_large");
+  item.unitValue=120;item.shortDescription="料理设备｜便携灶台与砧板。放入食材，选择切碎、煎制、熬煮等食谱后制作。";
   var manager=CraftingHelper.InitCraftingTable(item);
   if(manager!=null){
    AddNativeRecipe(manager,"切碎鼠肉 → 鼠肉碎","dc_ing_rat_mince",new[]{"rat"});
@@ -335,7 +367,7 @@ public static class DarkCuisineRecipes {
    AddNativeRecipe(manager,"熬煮：特制肉汤","dark_cuisine_rat_soup",new[]{"rat","bottled_water"});
    AddNativeRecipe(manager,"调制：奶香果饮","dark_cuisine_fruit_milk",new[]{"processed_milk","processed_juice"});
    AddNativeRecipe(manager,"熬煮：芝士肉汤","dark_cuisine_cheese_soup",new[]{"meat","processed_cheese","bottled_water"});
-   foreach(var recipe in recipes){var r=recipe;var craft=new CraftingRecipe(ProcessName(r)+"："+r.name);craft.customName=ProcessName(r)+"："+r.name;craft.SetDescription(r.description+" 加工方式："+ProcessName(r)+"。");
+   foreach(var recipe in recipes){var r=recipe;var craft=new CraftingRecipe(ProcessName(r)+"："+r.name);craft.customName=ProcessName(r)+"："+r.name;craft.SetDescription(r.description+" 加工方式："+ProcessName(r)+"。基础价值 "+DarkCuisinePricing.BaseValue("dc_food_"+r.id)+"；出售基础风险 +"+DarkCuisinePenalty.RiskPerUnit("dc_food_"+r.id)+"。实际成交价以交易页面为准。");
    foreach(var ingredient in r.ingredients){string required=ingredient;craft.AddMaterial(Name(required),1,itemToCheck=>Matches(itemToCheck,required));}
    craft.SetCraftingConstantFunc("dc_food_"+r.id,1);KitchenCraftSafety.Register(craft,"dc_food_"+r.id);manager.AddRecipe(craft);
   }}
@@ -343,16 +375,17 @@ public static class DarkCuisineRecipes {
  }
  static void AddNativeRecipe(CraftingRecipeManager manager,string title,string result,string[] ingredients){
   var craft=new CraftingRecipe(title);craft.customName=title;
+  if(result.StartsWith("dark_cuisine_"))craft.SetDescription("基础价值 "+DarkCuisinePricing.BaseValue(result)+"；出售基础风险 +"+DarkCuisinePenalty.RiskPerUnit(result)+"。实际成交价以交易页面为准。");
   foreach(var ingredient in ingredients){string required=ingredient;craft.AddMaterial(Name(required),1,item=>Matches(item,required));}
   craft.SetCraftingConstantFunc(result,1);KitchenCraftSafety.Register(craft,result);manager.AddRecipe(craft);
  }
  public static void GiveStation(DarkCuisineMenu menu){try{var entry=EmporiumEntry.Instance;if(entry==null||entry.invElement==null){menu.SetStatus("请先进入存档。");return;}var item=ItemSpawner.Spawn("dc_kitchen_station");if(item==null){menu.SetStatus("工作台尚未加载。");return;}ModHelper.SetItemOwnerShip(item,true);if(!GraphUtils.CanAccept(entry.invElement,item)){item.Destroy();menu.SetStatus("库存空间不足。");return;}if(GraphUtils.TryAcceptAll(entry.invElement,item,-1)!=0){if(item.parentInventory==null)item.Destroy();menu.SetStatus("放入工作台失败。");return;}menu.SetStatus("工作台已放入库存，可打开后测试原版制作界面。");}catch(System.Exception e){menu.SetStatus("工作台获取异常，请检查库存。");Debug.LogWarning("DarkCuisine station: "+e);}}
  static GameItem CreateSupply(ModItemDirectory dir,Supply s){var i=dir.Empty().SetName(s.name).SetSpriteAndShape("Items/items_food",SupplyTemplate(s));i.useSpriteFromMod=true;i.SetSprite("dark.cuisine.merchant","dc_ing_"+s.id);i.unitValue=s.price;i.shortDescription="料理原料｜黑暗料理商采购材料。";return i;}
- static GameItem CreateFood(ModItemDirectory dir,Recipe r){var i=dir.Empty().SetName(r.name).SetSpriteAndShape("Items/items_food",RecipeTemplate(r));i.useSpriteFromMod=true;i.SetSprite("dark.cuisine.merchant",r.icon);i.unitValue=250;i.shortDescription=r.description;i.SetGameItemType("FOOD");FoodItemHelper.InitFoodItem(i,500,false,false);return i;}
- static string Name(string id){if(id=="rat_mince")return "鼠肉碎";if(id=="rat_patty")return "鼠肉肉排";if(id=="meat")return "非鼠肉生肉";if(id=="rat")return "鼠肉";if(id=="processed_cheese")return "奶酪";if(id=="processed_milk")return "牛奶";if(id=="processed_juice")return "果汁";if(id=="bottled_water")return "瓶装水";foreach(var s in supplies)if(s.id==id)return s.name;return id;}
+ static GameItem CreateFood(ModItemDirectory dir,Recipe r){var i=dir.Empty().SetName(r.name).SetSpriteAndShape("Items/items_food",RecipeTemplate(r));i.useSpriteFromMod=true;i.SetSprite("dark.cuisine.merchant",r.icon);i.unitValue=DarkCuisinePricing.BaseValue("dc_food_"+r.id);i.shortDescription=r.description;i.SetGameItemType("FOOD");FoodItemHelper.InitFoodItem(i,500,false,false);if(DarkCuisineClassification.IsDark("dc_food_"+r.id))DarkCuisineClassification.Mark(i);return i;}
+ static string Name(string id){if(id=="food_burger")return "肉排汉堡";if(id=="food_special_burger")return "招牌特制汉堡";if(id=="food_fruit_pudding")return "营养果布丁";if(id=="rat_soup")return "特制肉汤";if(id=="rat_mince")return "鼠肉碎";if(id=="rat_patty")return "鼠肉肉排";if(id=="meat")return "非鼠肉生肉";if(id=="rat")return "鼠肉";if(id=="processed_cheese")return "奶酪";if(id=="processed_milk")return "牛奶";if(id=="processed_juice")return "果汁";if(id=="bottled_water")return "瓶装水";foreach(var s in supplies)if(s.id==id)return s.name;return id;}
  public static void DrawRecipes(DarkCuisineMenu menu){GUILayout.Space(8);GUILayout.Label("更多料理（材料从自己库存中取用）");foreach(var r in recipes){GUILayout.Label(r.name+"："+string.Join(" + ",System.Array.ConvertAll(r.ingredients,Name)));if(GUILayout.Button("制作「"+r.name+"」"))Craft(menu,r);}}
  public static void DrawSupplies(DarkCuisineMenu menu){GUILayout.Label("测试材料：点击直接获取，不扣信用点。");foreach(var supply in supplies){if(GUILayout.Button("获取"+supply.name+" ×1"))Buy(menu,supply);}foreach(var supply in new[]{new Supply("rat_mince","鼠肉碎",0),new Supply("rat_patty","鼠肉肉排",0)})if(GUILayout.Button("获取"+supply.name+" ×1"))Buy(menu,supply);}
- static bool Matches(GameItem item,string id){if(id=="fruit")return item.identifier=="nutrifruit"||item.identifier=="dc_ing_fruit";if(id=="meat"||id=="rat"){if(item.identifier!="raw_meat"&&item.identifier!="small_raw_meat"&&item.identifier!="morsel"&&item.identifier!="small_morsel")return false;var tag=item.GetTagReadonly("MEAT_TYPE_TAG");bool rat=tag!=null&&tag.GetString()=="ANIMAL_RAT";return id=="rat"?rat:!rat;}return item.identifier==(id.StartsWith("processed_")||id=="bottled_water"?id:"dc_ing_"+id);}
+ static bool Matches(GameItem item,string id){if(id.StartsWith("food_"))return item.identifier=="dc_"+id;if(id=="rat_soup")return item.identifier=="dark_cuisine_rat_soup";if(id=="fruit")return item.identifier=="nutrifruit"||item.identifier=="dc_ing_fruit";if(id=="rat")return DarkCuisineRat.IsRat(item);if(id=="meat"){if(DarkCuisineRat.IsRat(item))return false;return item.identifier=="raw_meat"||item.identifier=="small_raw_meat"||item.identifier=="morsel"||item.identifier=="small_morsel";}return item.identifier==(id.StartsWith("processed_")||id=="bottled_water"?id:"dc_ing_"+id);}
  static void Buy(DarkCuisineMenu menu,Supply s){try{var e=EmporiumEntry.Instance;if(e==null||e.invElement==null){menu.SetStatus("请先进入存档。");return;}var item=ItemSpawner.Spawn("dc_ing_"+s.id);if(item==null){menu.SetStatus("材料尚未加载。");return;}ModHelper.SetItemOwnerShip(item,true);if(!GraphUtils.CanAccept(e.invElement,item)){item.Destroy();menu.SetStatus("库存空间不足，未扣款。");return;}if(GraphUtils.TryAcceptAll(e.invElement,item,-1)!=0){if(item.parentInventory==null)item.Destroy();menu.SetStatus("放入失败，未扣款。");return;}menu.SetStatus("已获取测试材料："+s.name);}catch(System.Exception ex){menu.SetStatus("采购异常，请检查库存和余额。");Debug.LogWarning("DarkCuisine purchase: "+ex);}}
  static void Craft(DarkCuisineMenu menu,Recipe r){try{var e=EmporiumEntry.Instance;if(e==null||e.invElement==null){menu.SetStatus("请先进入存档。");return;}var inv=e.invElement;var chosen=new System.Collections.Generic.List<GameItem>();foreach(string need in r.ingredients){GameItem found=null;foreach(var item in inv.childItems){if(item==null||!GeneralHelper.IsItemOwned(item)||ItemPinHelper.IsPinned(item)||!Matches(item,need))continue;int used=0;foreach(var previous in chosen)if(previous==item)used++;if(item.unitCount>used){found=item;break;}}if(found==null){menu.SetStatus("材料不足：需要未收藏的"+Name(need)+"。");return;}chosen.Add(found);}var product=ItemSpawner.Spawn("dc_food_"+r.id);if(product==null){menu.SetStatus("料理尚未加载。");return;}ModHelper.SetItemOwnerShip(product,true);if(!GraphUtils.CanAccept(inv,product)){product.Destroy();menu.SetStatus("库存空间不足，材料未消耗。");return;}if(GraphUtils.TryAcceptAll(inv,product,-1)!=0){if(product.parentInventory==null)product.Destroy();menu.SetStatus("放入失败，材料未消耗。");return;}foreach(var item in chosen){item.SetAmount(item.unitCount-1);if(item.unitCount<=0)item.Destroy();}menu.SetStatus("制作完成："+r.name);}catch(System.Exception ex){menu.SetStatus("制作异常，请检查库存。");Debug.LogWarning("DarkCuisine craft: "+ex);}}
 }
@@ -360,40 +393,68 @@ public static class DarkCuisineRecipes {
 // Player-facing vendor; F9 stays a separate free developer tool.
 public static class DarkCuisineMarket {
  const string ModId="dark.cuisine.merchant";
- static CustomUIElement message;
+ internal static DelegateAfterhourLocation Location;
+ internal static CustomUIWindow Window;
+ internal static bool Returning;
+ internal static UnityEngine.GameObject Stage;
+ internal static UnityEngine.Vector3 OriginalStageScale;
  public static void Register(){
-  var location=ModHelper.AddAfterhourLocation(ModId,"dark_cuisine_market",()=>"料理供货商",null,null,Build,"dark.cuisine.merchant:dc_kitchen_station",null,null,()=>true,()=>true);
-  if(location!=null){location.usesAfterhourBag=false;location.showsStoreCounters=true;}
+  ModHook.OnNewGameStarted+=OnNewGame;ModHook.OnGameLoadedNormal+=TryDeliverOpeningStation;ModHook.OnWakingUpLate+=TryDeliverOpeningStation;
+  var location=ModHelper.AddAfterhourLocation(ModId,"dark_cuisine_market",()=>"料理供货商",null,OnLeave,Build,"dark.cuisine.merchant:dc_kitchen_station","dark.cuisine.merchant:dc_supplier_scene_v3",null,()=>true,()=>true);
+  Location=location;if(location!=null){location.usesAfterhourBag=false;location.showsStoreCounters=true;}
  }
+ public static void Unregister(){OnLeave();Location=null;ModHook.OnNewGameStarted-=OnNewGame;ModHook.OnGameLoadedNormal-=TryDeliverOpeningStation;ModHook.OnWakingUpLate-=TryDeliverOpeningStation;}
+ static void OnLeave(){DarkCuisineLedger.Clear();if(Stage!=null)Stage.transform.localScale=OriginalStageScale;Stage=null;Window=null;Returning=false;}
+ static void OnNewGame(string scenario){if(ModHelper.GetModDataInt(ModId,"opening_station_delivered",0)==1)return;ModHelper.SetModDataInt(ModId,"opening_station_pending",1);TryDeliverOpeningStation();if(ModHelper.GetModDataInt(ModId,"opening_station_pending",0)==1&&ModHelper.GetModDataInt(ModId,"opening_station_notified",0)==0){try{var store=PlayerStore.Instance;if(store!=null){store.AddNightLog("开局料理工作台暂未放入库存；腾出空间后可自动补发，也可在料理供货商领取。","9c3738");ModHelper.SetModDataInt(ModId,"opening_station_notified",1);}}catch(System.Exception e){Debug.LogWarning("DarkCuisine opening notice: "+e.Message);}}}
+ static void TryDeliverOpeningStation(){
+  if(ModHelper.GetModDataInt(ModId,"opening_station_pending",0)!=1||ModHelper.GetModDataInt(ModId,"opening_station_delivered",0)==1)return;
+  GameItem item=null;try{var entry=EmporiumEntry.Instance;if(entry==null||entry.invElement==null)return;item=ItemSpawner.Spawn("dc_kitchen_station");if(item==null)return;ModHelper.SetItemOwnerShip(item,true);
+   if(!GraphUtils.CanAccept(entry.invElement,item)){item.Destroy();return;}
+   if(GraphUtils.TryAcceptAll(entry.invElement,item,-1)!=0){if(item.parentInventory==null)item.Destroy();return;}
+   ModHelper.SetModDataInt(ModId,"opening_station_delivered",1);ModHelper.SetModDataInt(ModId,"opening_station_pending",0);
+  }catch(System.Exception e){if(item!=null&&item.parentInventory==null)item.Destroy();Debug.LogWarning("DarkCuisine opening station: "+e.Message);}
+ }
+ internal static void ClaimOpeningStation(){if(ModHelper.GetModDataInt(ModId,"opening_station_pending",0)!=1){Report("本存档没有待领取的开局工作台；已有存档可在此购买。");return;}TryDeliverOpeningStation();Report(ModHelper.GetModDataInt(ModId,"opening_station_delivered",0)==1?"免费开局工作台已放入店内库存。":"库存空间不足或工作台暂不可用，腾出空间后可重试。 ");}
  static void Build(CustomUIBuilder ui){
-  ui.AddHeader("料理供货商",null);ui.AddLabel("购买工作台和食材，商品送入店内库存；不限购买次数。信用点或空间不足时不会购买。",null);
-  ui.AddLabel("请选择商品。",null);message=ui.Last;
-  ui.BeginScroll(450);
-  Add(ui,"料理工作台","dc_kitchen_station",500,false);
-  Add(ui,"小块鼠肉","small_raw_meat",80,true);
-  Add(ui,"瓶装水","bottled_water",35,false);
-  Add(ui,"牛奶","processed_milk",60,false);
-  Add(ui,"果汁","processed_juice",60,false);
-  Add(ui,"生肉","raw_meat",90,false);
-  Add(ui,"奶酪","processed_cheese",70,false);
-  foreach(var supply in DarkCuisineRecipes.supplies){var x=supply;Add(ui,x.name,x.id=="fruit"?"nutrifruit":"dc_ing_"+x.id,x.price,false);}
-  ui.End();
+  Window=ui.GetWindow();ui.SetSize(930f,780f);
+  ui.BeginTabs(4);
+  ui.BeginTab("食材采购");DarkCuisineLedger.Build(ui);ui.End();
+  ui.BeginTab("经营记录");ui.BeginScroll(430);DarkCuisinePenalty.Build(ui);ui.End();ui.End();
+  ui.BeginTab("玩法说明");ui.BeginScroll(430);
+  ui.AddHeader("黑暗料理商玩法",null);
+  Label(ui,"1. 启用模组后开始的新存档会免费收到工作台。夜间前往料理供货商领取一次基础食材包；在采购页加入购物车、调整数量后统一结算，不限购买次数。",null);
+  Label(ui,"2. 在店内打开料理工作台，选择食谱并放入所需材料。鼠肉是模组独立材料，可加工为鼠肉碎和鼠肉肉排；旧存档的原版鼠肉也可使用。",null);
+  Label(ui,"西瓜：生瓜和熟瓜都可在采购页购买；卖给顾客时可能出现不同的买瓜彩蛋。",null);
+  Label(ui,"3. 料理分为正常、黑暗和快乐料理。出售黑暗料理会增加食品风险；快乐料理可能使特定顾客再次上门。",null);
+  Label(ui,"4. 食材调查员可能要求在三天内停止出售被调查料理，或选择和解。风险、退款和赔偿在经营记录页处理。",null);
+  Label(ui,"5. 王尔德食品服务在原版王尔德网络的“食品事务”页；需先解锁原版摆平服务。",null);
+  Label(ui,"风险提示：正常料理基础风险 0；特殊做法 1；劣质材料 2；快乐料理 3。被提醒后继续出售相关料理可能额外增加风险。",null);
+  Label(ui,"食谱所列价值为基础价值，不是保证成交价；实际价格和盈利受原版交易、材料成本及其他模组影响。",null);
+  ui.End();ui.End();
+  ui.EndTabs();
  }
- static void Add(CustomUIBuilder ui,string name,string id,int price,bool rat){ui.AddButton(name+"  ·  "+price+"信用点",()=>Purchase(name,id,price,rat),null);}
- static void Report(string text){if(message!=null&&message.IsAlive)message.SetText(text);Debug.Log("[DarkCuisine market] "+text);}
- static void Purchase(string name,string id,int price,bool rat){
-  GameItem item=null;bool delivered=false;
-  try{var entry=EmporiumEntry.Instance;var store=PlayerStore.Instance;
-   if(entry==null||entry.invElement==null||store==null){Report("库存暂不可用，请回店后再试。");return;}
-   if(store.playerCash<price){Report("信用点不足，需要 "+price+"。");return;}
-   item=ItemSpawner.Spawn(id);if(item==null){Report("商品暂不可用。");return;}
-   if(rat){item.ModifyTag("MEAT_TYPE_TAG",t=>t.Enable().SetString("ANIMAL_RAT"),false);GeneralHelper.SetCustomName(item,"鼠肉（小块）");item.useSpriteFromMod=true;item.SetSprite(ModId,"rat_meat");}
-   ModHelper.SetItemOwnerShip(item,true);
-   if(!GraphUtils.CanAccept(entry.invElement,item)){item.Destroy();Report("库存空间不足，未扣款。");return;}
-   if(GraphUtils.TryAcceptAll(entry.invElement,item,-1)!=0){if(item.parentInventory==null)item.Destroy();Report("放入库存失败，未扣款。");return;}
-   delivered=true;store.ModCash(-price,false);Report("已购买 "+name+"，花费 "+price+"。");
-  }catch(System.Exception e){if(item!=null&&!delivered&&item.parentInventory==null)item.Destroy();Report(delivered?"交易异常，请检查库存和余额。":"购买失败，请检查库存。");Debug.LogWarning("DarkCuisine market: "+e);}
+ static void Label(CustomUIBuilder ui,string text,string id){
+  ui.AddLabel(text,id);int lines=0;foreach(var line in (text??"").Split('\n'))lines+=System.Math.Max(1,(line.Length+29)/30);
+  if(ui.Last!=null)ui.Last.SetPreferredSize(-1f,System.Math.Max(30,lines*27));
  }
+ internal static void Report(string text){DarkCuisineLedger.SetNotice(text);Debug.Log("[DarkCuisine market] "+text);}
+ internal static void PrepareIngredient(GameItem item,string id,bool rat){if(!rat)return;item.ModifyTag("MEAT_TYPE_TAG",t=>t.Enable().SetString("ANIMAL_RAT"),false);GeneralHelper.SetCustomName(item,id==DarkCuisineRat.MorselId?"鼠肉（碎块）":"鼠肉（小块）");item.useSpriteFromMod=true;item.SetSprite(ModId,"rat_meat");}
+ static readonly string[] StarterIds={DarkCuisineRat.MorselId,"bottled_water","dc_ing_bun","dc_ing_patty","dc_ing_box","processed_milk","processed_juice"};
+ internal static void GrantStarter(){
+  var entry=EmporiumEntry.Instance;if(entry==null||entry.invElement==null){Report("库存暂不可用，食材包未领取。 ");return;}
+  int given=0;
+  for(int i=0;i<StarterIds.Length;i++){
+   string key="starter_supply_"+i;if(ModHelper.GetModDataInt(ModId,key,0)==1)continue;GameItem item=null;
+   try{item=ItemSpawner.Spawn(StarterIds[i]);if(item==null){Report("食材包部分到账；材料尚未加载，可稍后继续领取。");return;}
+    PrepareIngredient(item,StarterIds[i],i==0);ModHelper.SetItemOwnerShip(item,true);
+    if(!GraphUtils.CanAccept(entry.invElement,item)){item.Destroy();Report("食材包已领取 "+given+" 份；库存空间不足，腾出空间后可继续领取剩余部分。");return;}
+    if(GraphUtils.TryAcceptAll(entry.invElement,item,-1)!=0){if(item.parentInventory==null)item.Destroy();Report("食材包部分到账，请检查库存后继续领取。");return;}
+    ModHelper.SetModDataInt(ModId,key,1);given++;
+   }catch(System.Exception e){if(item!=null&&item.parentInventory==null)item.Destroy();Debug.LogWarning("DarkCuisine starter: "+e);Report("食材包部分到账，请检查库存后继续领取。");return;}
+  }
+  Report(given==0?"本存档已领完首次食材包。":"首次食材包领取完成：鼠肉、瓶装水、汉堡胚、肉排、包装盒、牛奶和果汁各 1 份。");
+ }
+
 }
 
 
@@ -416,3 +477,8 @@ public static class DarkCuisineNightEvents {
   }catch(System.Exception ex){Debug.LogWarning("DarkCuisine nightly feedback: "+ex);}
  }
 }
+
+
+
+
+

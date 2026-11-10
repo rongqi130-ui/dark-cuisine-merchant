@@ -1,0 +1,41 @@
+using System;
+using HarmonyLib;
+using UnityEngine;
+
+// Make the built-in title-bar close act like the native Return button. If the
+// game asks about items left behind, keep the panel open until the player decides.
+[HarmonyPatch(typeof(CustomUIWindow),"Close")]
+public static class DarkCuisineMarketClosePatch {
+ static bool Prefix(CustomUIWindow __instance){
+  if(__instance==null||__instance!=DarkCuisineMarket.Window||DarkCuisineMarket.Returning)return true;
+  var map=MapUIManager.Instance;if(map==null||map.Current!=DarkCuisineMarket.Location)return true;
+  try{map.Return();}catch(Exception e){Debug.LogWarning("[DarkCuisine] Supplier return: "+e);}
+  return false;
+ }
+}
+[HarmonyPatch(typeof(MapUIManager),"ReturnNow")]
+public static class DarkCuisineMarketReturnPatch {
+ static void Prefix(MapUIManager __instance){if(__instance!=null&&__instance.Current==DarkCuisineMarket.Location)DarkCuisineMarket.Returning=true;}
+}
+[HarmonyPatch(typeof(MapUIManager),"OpenLocationPanel")]
+public static class DarkCuisineMarketPanelPatch {
+ static void Postfix(MapUIManager __instance,AfterhourLocation __0){
+  if(__0!=DarkCuisineMarket.Location||DarkCuisineMarket.Window==null)return;
+  DarkCuisineMarket.Window.SetPosition(new Vector2(270f,0f));
+ }
+}
+[HarmonyPatch(typeof(MapUIManager),"ShowStage")]
+public static class DarkCuisineMarketStagePatch {
+ static void Postfix(MapUIManager __instance,AfterhourLocation __0){
+  if(__0!=DarkCuisineMarket.Location)return;
+  try{
+   var stage=GameObject.Find("AfterhourStage");var cam=Camera.main;if(stage==null||cam==null||!cam.orthographic)return;
+   var renderer=stage.GetComponent<SpriteRenderer>();if(renderer==null||renderer.sprite==null)return;
+   var size=renderer.sprite.bounds.size;if(size.x<=0||size.y<=0)return;
+   if(DarkCuisineMarket.Stage!=stage){DarkCuisineMarket.Stage=stage;DarkCuisineMarket.OriginalStageScale=stage.transform.localScale;}
+   float h=cam.orthographicSize*2f,w=h*cam.aspect;
+   float scale=Mathf.Max(w/size.x,h/size.y);
+   stage.transform.localScale=new Vector3(scale,scale,1f);
+  }catch(Exception e){Debug.LogWarning("[DarkCuisine] Supplier background sizing: "+e);}
+ }
+}

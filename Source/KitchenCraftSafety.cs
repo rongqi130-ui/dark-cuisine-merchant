@@ -39,6 +39,7 @@ public static class KitchenCraftSafetyPatch {
    // A real owned temporary item is necessary for the game's slot validation.
    // Destroy it afterwards; spawning it may still advance the unique-ID counter.
    preview = ItemSpawner.Spawn(id);
+   if (preview != null) ModHelper.SetItemOwnerShip(preview, true);
    if (preview == null || preview.unitCount != 1 || !GraphUtils.CanAccept(__1, preview)) {
     __result = new List<GameItem>();
     Debug.LogWarning("[DarkCuisine] Craft blocked: output cannot accept " + id);
