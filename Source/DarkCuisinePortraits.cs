@@ -23,10 +23,12 @@ public static class DarkCuisinePortraits {
    if(string.IsNullOrEmpty(fallback))fallback=isChef?SpriteDict.GetRandomChefSpriteName():SpriteDict.GetRandomScientistSpriteName();
    Sprite native=dict.GetSprite(fallback);if(native==null||native.bounds.size.y<=0f)return null;
    // Scale the full-body chef against the original customer; retain the inspector portrait size.
-   float ppu=image.rect.height/(native.bounds.size.y*(isChef?0.9f:0.65f));
+   Rect area=image.rect;
+   if(isChef){float cut=area.height*0.40f;area=new Rect(area.x,area.y+cut,area.width,area.height-cut);}
+   float ppu=area.height/(native.bounds.size.y*(isChef?0.68f:0.55f));
    Vector2 pivot=new Vector2(native.pivot.x/native.rect.width,native.pivot.y/native.rect.height);
    image.texture.filterMode=FilterMode.Point;
-   Sprite result=Sprite.Create(image.texture,image.rect,pivot,ppu,0,SpriteMeshType.FullRect);
+   Sprite result=Sprite.Create(image.texture,area,pivot,ppu,0,SpriteMeshType.FullRect);
    result.name="DCM_character_"+key;
    if(isChef)chef=result;else inspector=result;return result;
   }catch(Exception e){Debug.LogWarning("DarkCuisine portrait: "+e.Message);return null;}

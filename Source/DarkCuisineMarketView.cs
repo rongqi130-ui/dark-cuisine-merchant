@@ -22,6 +22,7 @@ public static class DarkCuisineMarketPanelPatch {
  static void Postfix(MapUIManager __instance,AfterhourLocation __0){
   if(__0!=DarkCuisineMarket.Location||DarkCuisineMarket.Window==null)return;
   DarkCuisineMarket.Window.SetPosition(new Vector2(270f,0f));
+  if(DarkCuisineMarket.Window.root!=null)foreach(var button in DarkCuisineMarket.Window.root.GetComponentsInChildren<UnityEngine.UI.Button>(true)){if(DarkCuisineMarket.Window.frame!=null&&button==DarkCuisineMarket.Window.frame.closeButton)continue;var text=button.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);if(text!=null&&!string.IsNullOrEmpty(text.text))DarkCuisineMarketStyle.Paint(button);}
  }
 }
 [HarmonyPatch(typeof(MapUIManager),"ShowStage")]
