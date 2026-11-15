@@ -7,7 +7,7 @@ using UnityEngine;
 // Never infer an individual refund price unless the observed total is unambiguous.
 [HarmonyPatch(typeof(PlayerStore), "SellAllItemFromTable")]
 public static class DarkCuisineBulkSalePatch {
- public sealed class Entry { public GameItem item; public string id; public int units; public long price; }
+ public sealed class Entry { public GameItem item; public string id; public int units; public long price; public DarkCuisineFoodCases.SaleAttempt attempt; }
  public sealed class State { public List<Entry> items=new List<Entry>(); public HashSet<GameItem> singles=new HashSet<GameItem>(); public State previous; public int cash; public GameInventory table; }
  [ThreadStatic] static State active;
  public static void MarkSingleSale(GameItem item){if(item!=null)for(var state=active;state!=null;state=state.previous)state.singles.Add(item);}
@@ -16,9 +16,8 @@ public static class DarkCuisineBulkSalePatch {
   try {
    var entry=EmporiumEntry.Instance;var table=entry==null?null:entry.backInvinvElement;
    if(__instance==null||table==null||table.childItems==null)return true;
-   foreach(var item in table.childItems)if(item!=null&&DarkCuisinePenalty.IsSuspended(item)){Debug.LogWarning("[DarkCuisine] Bulk sale blocked: a suspended dish is on the counter.");return false;}
    var state=new State();state.table=table;state.cash=__instance.playerCash;state.previous=active;
-   foreach(var item in table.childItems){if(item==null)continue;state.items.Add(new Entry{item=item,id=item.identifier,units=item.unitCount,price=Math.Max(0,item.GetNegociatedValue())});}
+   foreach(var item in table.childItems){if(item==null)continue;state.items.Add(new Entry{item=item,id=item.identifier,units=item.unitCount,price=Math.Max(0,item.GetNegociatedValue()),attempt=DarkCuisineFoodCases.Capture(__instance,item)});}
    __state=state;active=state;return true;
   }catch(Exception e){Debug.LogWarning("[DarkCuisine] Bulk observation skipped: "+e.Message);return true;}
  }
@@ -37,12 +36,12 @@ public static class DarkCuisineBulkSalePatch {
    bool unknownRecorded=false;
    foreach(var e in sold){
     if(!DarkCuisineCustomerFood.IsFinishedFood(e.id))continue;
+    int price=priceKnown?(int)Math.Min(int.MaxValue,e.price):0;
+    if(!DarkCuisineFoodCases.Complete(__instance,e.item,e.attempt,true,price,priceKnown))continue;
+    if(e.attempt.test)continue;
     DarkCuisineSalePatch.RecordSale(__instance,e.id);
     if(DarkCuisineWatermelon.IsWatermelon(e.id))DarkCuisineWatermelon.OnBulkPurchased(__instance,e.id);
-    if(DarkCuisineClassification.IsDark(e.id)){
-     int price=priceKnown?(int)Math.Min(int.MaxValue,e.price):0;
-     DarkCuisinePenalty.Sold(e.id,e.units,price,priceKnown);if(!priceKnown)unknownRecorded=true;
-    }
+    if(DarkCuisineClassification.IsDark(e.id)&&!priceKnown)unknownRecorded=true;
    }
    if(unknownRecorded){Debug.LogWarning("[DarkCuisine] Bulk sale recorded without a refund amount: individual transaction prices could not be verified.");__instance.AddNightLog("批量售出黑暗料理：无法核对单件成交价，本次不生成退款金额。","9c3738");}
   }catch(Exception e){Debug.LogWarning("[DarkCuisine] Bulk sale record skipped: "+e);}

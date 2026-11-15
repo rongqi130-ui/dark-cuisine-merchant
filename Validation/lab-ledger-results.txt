@@ -1,0 +1,13 @@
+PASS add and quantities
+PASS successful checkout charged once and clears cart
+PASS insufficient funds unchanged
+PASS insufficient capacity unchanged
+PASS failed placement rolls back merged original stack
+PASS spawn failure preserves original inventory
+PASS full inventory permits native stack capacity
+PASS stack capacity cannot be reserved twice
+PASS newly purchased items can form a stack in one slot
+PASS new stack capacity respected
+PASS UI refresh failure cannot undo committed purchase
+PASS native meat icon matches delivered material
+PASS vanilla icon resolves item atlas

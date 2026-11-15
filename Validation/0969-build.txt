@@ -1,0 +1,5 @@
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          5F82EB6F8F0B6C7197484340553E75EE3CA5DFA7759B702F02DB0F198C9780A0       C:\Users\lenovo\Documents\Codex\…
+

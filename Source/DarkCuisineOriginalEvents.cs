@@ -5,6 +5,7 @@ using UnityEngine;
 public static class DarkCuisineOriginalEvents {
  const string ModId="dark.cuisine.merchant";
  const string Thanks="original_foodbank_thanks", Question="original_foodbuyer_question";
+ const string HappyQuestion="original_foodbuyer_happy_question";
  static bool registered;
  static int Get(string key,int fallback=0){return ModHelper.GetModDataInt(ModId,"original_event_"+key,fallback);}
  static void Set(string key,int value){ModHelper.SetModDataInt(ModId,"original_event_"+key,value);}
@@ -12,6 +13,7 @@ public static class DarkCuisineOriginalEvents {
   if(registered)return; registered=true;
   DarkCuisineStoryEvents.RegisterNote(Thanks,"食物银行的感谢信","店主：\n\n你的菜太香了，夜班工人差点连饭盒都当加餐。\n\n附上20信用点，请再接再厉！\n\n—— 食物银行采购员");
   DarkCuisineStoryEvents.RegisterNote(Question,"顾客的质问信","店主：\n\n你说这是牛肉。\n\n那它怎么还吱了一声？\n\n—— 一位不敢细想的顾客");
+  DarkCuisineStoryEvents.RegisterNote(HappyQuestion,"顾客的添加物质问信","店主：\n\n明明说好只买一份。\n怎么腿比脑子先到你门口了？\n\n—— 一位睡不着的回头客");
   ModHook.OnGenerateCustomerLate+=QueueVisitor;
   ModHook.OnGenerateCustomerLate+=QueueReturn;
   ModHook.OnHandlingNightlyServicesLate+=OnNight;
@@ -24,7 +26,7 @@ public static class DarkCuisineOriginalEvents {
    var customer=store.currentClientInstance.GetClientBlueprint(); if(customer==null)return;
    bool dark=DarkCuisineClassification.IsDark(itemId);
    if(customer.identifier=="foodBankBuyer"&&!dark&&Get("thanks_done")==0){Set("thanks_earned",1);SaveSprite("thanks_sprite",customer.spriteName);}
-   if(customer.identifier=="spacerFood"&&dark&&Get("question_done")==0){Set("question_earned",1);SaveSprite("question_sprite",customer.spriteName);}
+   if(customer.identifier=="spacerFood"&&dark&&Get("question_done")==0){if(Get("question_earned")==0)Set("question_happy",DarkCuisineClassification.IsHappy(itemId)?1:0);Set("question_earned",1);SaveSprite("question_sprite",customer.spriteName);}
   }catch(Exception e){Debug.LogWarning("[DarkCuisine] Original buyer event: "+e);}
  }
  static void QueueVisitor(StoreClientManager manager){
@@ -51,7 +53,7 @@ public static class DarkCuisineOriginalEvents {
  public static bool CaptureQuestionPrice(string itemId,int amount,bool known){
   var store=PlayerStore.Instance;var client=store!=null&&store.currentClientInstance!=null?store.currentClientInstance.GetClientBlueprint():null;
   if(client==null||client.identifier!="spacerFood"||!DarkCuisineCustomerFood.IsFinishedFood(itemId)||!DarkCuisineClassification.IsDark(itemId)||Get("question_done")!=0||Get("question_price_set")!=0)return false;
-  Set("question_price_set",1);Set("question_price_known",known?1:0);Set("question_price",known?Math.Max(0,amount):0);return true;
+  Set("question_happy",DarkCuisineClassification.IsHappy(itemId)?1:0);Set("question_price_set",1);Set("question_price_known",known?1:0);Set("question_price",known?Math.Max(0,amount):0);return true;
  }
  static void QueueReturn(StoreClientManager manager){
   try{
@@ -73,22 +75,25 @@ public static class DarkCuisineOriginalEvents {
     dialogue.SetText("CLIENT","上次的热饭很受欢迎，今天再给我来点吧！");
     var previous=dialogue.startAction;dialogue.SetStartAction(()=>{if(previous!=null)previous();Set("thanks_return_done",1);});
    }else{
-    dialogue.SetText("CLIENT",Get("question_price_known")==1?"上次的菜，我还想问个明白。你打算怎么办？":"上次的菜，我还想问个明白。旧账金额无法核实，这次只谈解释。");
-    var explain=new Dialogue().SetText("CLIENT","行吧，下次记得把招牌菜写清楚。");
-    dialogue.AddChoice(DirectoryMaster.Item("$",true),"解释一下","风险不变",explain,()=>ResolveQuestion(false),null);
+    string concern=Get("question_happy")==1?"上次那份吃完后总想再买，晚上都在惦记。你到底加了什么？":"上次的菜，肉和配料我还想问个明白。你打算怎么办？";
+    dialogue.SetText("CLIENT",concern+(Get("question_price_known")==1?"":"旧账金额无法核实，这次只谈解释。"));
+    DarkCuisineDialogue.Add(dialogue,Get("question_happy")==1?"解释添加物（风险不变）":"解释食材来源（风险不变）","不扣款",()=>ResolveQuestion(false),()=>Get("question_return_done")==0);
     if(Get("question_price_known")==1){
-     int price=Get("question_price");var refund=new Dialogue().SetText("CLIENT","这次算了，下次可别让菜先开口。");
-     dialogue.AddChoice(DirectoryMaster.Item("$",true),"退款 "+price+" 信用点","风险 -1",refund,()=>ResolveQuestion(true),()=>CanRefund());
+     int price=Get("question_price");
+     DarkCuisineDialogue.Add(dialogue,"退款 "+price+" 信用点（风险 -1）","退还上次实际成交金额",()=>ResolveQuestion(true),CanRefund);
     }
    }
    manager.AddClient(visitor);if(manager.clientStack.Contains(visitor)){Set("return_next_day",day+3);Set("return_turn",Get("return_turn")+1);}
   }catch(Exception e){Debug.LogWarning("[DarkCuisine] Return visit queue: "+e);}
  }
  static bool CanRefund(){var store=PlayerStore.Instance;return Get("question_return_done")==0&&Get("question_price_known")==1&&store!=null&&store.playerCash>=Get("question_price");}
- static void ResolveQuestion(bool refund){
-  if(Get("question_return_done")!=0)return;
-  if(refund){if(!CanRefund())return;PlayerStore.Instance.ModCash(-Get("question_price"),false);DarkCuisinePenalty.ApplyStoryRefund();}
+ static string ResolveQuestion(bool refund){
+  if(Get("question_return_done")!=0)return "这笔交涉已处理，未重复扣款。";
+  if(refund){if(!CanRefund())return "金额无法核实或资金不足，未扣款，退款请求保留。";PlayerStore.Instance.ModCash(-Get("question_price"),false);DarkCuisinePenalty.ApplyStoryRefund();DarkCuisineFoodCases.Refund(ModHelper.GetModData(ModId,"original_event_question_trade",""));}
   Set("question_return_done",1);
+  DarkCuisineHistory.Add(refund?"质疑顾客再次到店，已退款，食品风险降低。":"质疑顾客再次到店，选择了解释，食品风险不变。");
+  if(Get("question_happy")==1)return refund?"已收到退款 "+Get("question_price")+" 信用点。下次把添加物说清楚，别让我总惦记着再买；食品风险 -1。":"行，下次把添加物写清楚。我可不想天天管不住腿。这次不退款，食品风险不变。";
+  return refund?"已收到退款 "+Get("question_price")+" 信用点。下次可别让菜先开口；本次食品风险 -1。":"行吧，下次记得把招牌菜写清楚。这次不退款，食品风险不变。";
  }
 
  static void OnNight(){
@@ -96,14 +101,16 @@ public static class DarkCuisineOriginalEvents {
    var store=PlayerStore.Instance;if(store==null)return;
    if(Get("thanks_earned")==1&&Get("thanks_done")==0){
     Set("thanks_done",1);Set("thanks_earned",0);Set("thanks_return_after",CurrentDay()+2);ModHelper.SetModDataInt(ModId,"story_original_event_thanks_pending",1);
+    DarkCuisineHistory.Add("食物银行采购员留下感谢信。");
     try{store.ModCash(20,false);store.AddNightLog("食物银行感谢你的热食，送来 20 信用点和一封信。","9c3738");}
     catch(Exception e){Debug.LogWarning("[DarkCuisine] Food bank reward: "+e);store.AddNightLog("食物银行为你的热食送来一封感谢信。","9c3738");}
    }
-   if(Get("question_earned")==1&&Get("question_done")==0){Set("question_done",1);Set("question_earned",0);Set("question_return_after",CurrentDay()+2);ModHelper.SetModDataInt(ModId,"story_original_event_question_pending",1);store.AddNightLog("顾客对招牌料理的食材提出质疑，留下了一封信。","9c3738");}
+   if(Get("question_earned")==1&&Get("question_done")==0){Set("question_done",1);Set("question_earned",0);Set("question_return_after",CurrentDay()+2);ModHelper.SetModDataInt(ModId,"story_original_event_question_pending",1);string concern=Get("question_happy")==1?"顾客对快乐料理的添加物和异常回购提出质疑，留下了一封信。":"顾客对招牌料理的肉和配料提出质疑，留下了一封信。";DarkCuisineHistory.Add(concern);store.AddNightLog(concern,"9c3738");}
   }catch(Exception e){Debug.LogWarning("[DarkCuisine] Original buyer night event: "+e);}
  }
- static void Deliver(){
-  try{DarkCuisineStoryEvents.Deliver(Thanks,"original_event_thanks_pending");DarkCuisineStoryEvents.Deliver(Question,"original_event_question_pending");}
+ public static void Deliver(){
+  if(!registered)return;
+  try{DarkCuisineStoryEvents.Deliver(Thanks,"original_event_thanks_pending");DarkCuisineStoryEvents.Deliver(Get("question_happy")==1?HappyQuestion:Question,"original_event_question_pending");}
   catch(Exception e){Debug.LogWarning("[DarkCuisine] Original buyer letters: "+e);}
  }
 }

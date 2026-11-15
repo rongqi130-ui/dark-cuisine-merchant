@@ -1,0 +1,361 @@
+C:\Users\lenovo\Documents\Codex\2026-11-06\jie\outputs\DarkCuisineMerchant\Source\DarkCuisineExperiments.cs(30,27): warning CS0028: “DarkCuisineExperiments.Main(string)”的签名错误，不能作为入口点 [C:\Users\lenovo\Documents\Codex\2026-11-06\jie\work\cases-0957-tests\tests.csproj]
+PASS actual owned food produces a sale attempt
+PASS skipped original sale creates no trade or evidence
+PASS item still owned after failed sale is not a successful transaction
+PASS completed native ownership transfer records successful sale
+PASS repeated purchase callback uses the same immutable transaction token
+PASS read/load does not make a recorded transaction new again
+PASS re-entering sale path for an already sold item cannot make new evidence
+PASS normal food sale records factual transaction without a food case or risk
+PASS single dark or happy sale is only a 10-point trade fact
+PASS purchase alone cannot establish a formal food violation
+PASS legacy suspension never overrides native trade eligibility
+PASS bulk sale is not blocked by an old suspension
+PASS real bulk observer records verified cash and removed ownership
+PASS repeated bulk postfix cannot duplicate the transaction
+PASS cancelled bulk sale has no case side effects
+PASS same transaction does not create another case or add amount
+PASS same verifiable complaint scores once
+PASS unrelated dishes have separate cases
+PASS unrelated cases never share complaints or evidence
+PASS batch case preserves independent customer identities
+PASS case sales amount counts actual unique transactions only
+PASS evidence cap is 100 while sales facts do not become safety proof
+PASS many sales alone do not unlock formal investigation
+PASS refusing with sales-only evidence never creates a fine or sanction
+PASS nonexistent transaction cannot produce a complaint
+PASS refund flags original transaction without deleting history or double refund effects
+PASS three-day grace at day 8
+PASS three-day grace at day 9
+PASS three-day grace at day 10
+PASS fourth day can queue after three selling dates and six transactions
+PASS first real visit is reminder only
+PASS first reminder requires at least two days before formal action
+PASS correct upper probability boundary for risk 10
+PASS same-day roll is persisted at risk 10
+PASS new-day roll uses correct risk bracket 10
+PASS correct upper probability boundary for risk 18
+PASS same-day roll is persisted at risk 18
+PASS new-day roll uses correct risk bracket 18
+PASS correct upper probability boundary for risk 30
+PASS same-day roll is persisted at risk 30
+PASS new-day roll uses correct risk bracket 30
+PASS two sales dates are insufficient
+PASS five transactions are insufficient
+PASS risk below ten cannot initiate a new investigation
+PASS eligible pending case queues one ordinary trading guest
+PASS undercover guest has normal name, buy intent and requested dish
+PASS no duplicate undercover ticket during cooldown or same pending visit
+PASS queueing without a purchase produces no undercover proof
+PASS rejected undercover deal is not evidence
+PASS successful undercover native sale is recorded
+PASS undercover proof and completion ticket persist exactly once
+PASS reload cannot score the same undercover sale again
+PASS complaint and linked undercover purchase can support formal investigation
+PASS complaint and actual correlated onsite stock corroborate the case
+PASS three-day remedy records actual order without a charge
+PASS repeat remedy click cannot extend deadline
+PASS remedy permits real income and links one violation transaction
+PASS duplicate sale callback does not repeat remedy violation
+PASS review registers case-based compensation without automatic debit
+PASS same handled violations cannot generate another penalty
+PASS compensation payment is exact and idempotent
+PASS settlement formula for actual sales 0
+PASS settlement debits and closes only once
+PASS settlement formula for actual sales 200
+PASS settlement debits and closes only once
+PASS settlement formula for actual sales 5000
+PASS settlement debits and closes only once
+PASS insufficient cash never charges or closes the case
+PASS compliant remedy completes without punishment
+PASS ingredient case orders targeted search rather than rotating to compensation or vandalism
+PASS wrongly linked evidence is revoked and exact traceable settlement returned
+PASS repeating appeal cannot duplicate a repayment
+PASS explaining without records never invents legal proof or removes valid facts
+PASS repeat explanation cannot repeatedly lower evidence
+PASS old remedy debt and inspection order migrate with deadlines and used deferral
+PASS old breaches never become fabricated historic evidence
+PASS migration preserves food risk dependency Wild cooldown and pending letters
+PASS reload does not migrate a second case
+PASS old unprovable breaches do not create new punishment or erase existing obligations
+PASS Wild case service closes process while preserving actual debt
+PASS Wild cleanup does not erase an already issued search order
+[DarkCuisine] Case data retained, enforcement disabled: Unexpected character encountered while parsing value: b. Path '', line 0, position 0.
+[DarkCuisine] Case data retained, enforcement disabled: Unexpected character encountered while parsing value: b. Path '', line 0, position 0.
+PASS corrupt case data is retained and enforcement fails closed
+PASS inspection sees normal boxes but skips trash and covered poster
+PASS real confiscation follows hiding at confirmation time
+PASS unrelated food foreign items and containers are never confiscated
+PASS hiding later never deletes historical sale complaint or observed evidence
+PASS native NPC options use player nodes and fit two-choice layout
+PASS save load invalidates stale investigator callbacks
+PASS new evidence UI confirms selected transaction evidence
+PASS evidence panel preserves normal ledger
+PASS flow tab simulates one violation
+PASS cleanup tab resets only test ledger
+PASS actual sale observer uses native buyer amount despite unrelated 100-credit callback
+PASS integrated sale still updates legacy gameplay counters once
+PASS duplicate sale callback cannot repeat history and gameplay hooks
+PASS missing native buyer callback records unknown price rather than guessed compensation amount
+PASS real complaint NPC refunds actual transaction amount once with risk minus one
+PASS refund updates linked transaction but retains actual complaint evidence
+PASS refusal neither increases risk nor destroys valid complaint
+PASS case compensation respects floor and ceiling for unit price 0
+PASS repeated proven violations cannot accumulate more than 120 outstanding compensation
+PASS case compensation respects floor and ceiling for unit price 100
+PASS repeated proven violations cannot accumulate more than 120 outstanding compensation
+PASS case compensation respects floor and ceiling for unit price 1000000
+PASS repeated proven violations cannot accumulate more than 120 outstanding compensation
+PASS first verified happy-additive case selects compensation without arbitrary seizure rotation
+PASS penalty debt is not an automatic cash deduction
+PASS remedy deadline and new sale violation survive save reload
+PASS reloading cannot apply same violation punishment again
+PASS Wild suppression reduces risk and retains verified physical evidence
+PASS Wild delay moves schedule without deleting transactions or proof
+PASS obsolete hiding action cannot consume a preparation opportunity or complete a search
+PASS search confirmation removes stock once without additional fine
+PASS evidence copied to unrelated case is revoked locally without erasing original case
+PASS ingredient explanation comes from registered recipe rather than invented receipts
+PASS existing real happy-food dependency rises to level five
+PASS dependency visitor keeps identity and existing name-your-price behavior
+PASS dependency still has two grace days then natural recovery
+PASS food suspension does not conflict with high-dependency quoting
+PASS cash callback sale survives settlement save without losing a different case
+PASS new case search leaves unrelated black or happy finished dishes alone
+[DarkCuisine] Case data retained, enforcement disabled: Unexpected character encountered while parsing value: b. Path '', line 0, position 0.
+PASS corrupt developer sandbox cannot disable the normal food ledger
+PASS sales on the review day do not extend an expired three-day restriction forever
+PASS expired compliant order passes even if normal business resumes on review day
+PASS onsite corroboration remains supported after dialogue reorganization
+PASS chef daily fallback remains when there is no investigation
+PASS ordinary food guest retains independent 65 percent chance
+PASS experimental FOOD accepted by existing sale capture grey_fungus_soup
+PASS experimental sale confirmed by real ownership and paid delta grey_fungus_soup
+PASS sale report classification grey_fungus_soup
+PASS existing case linkage /normal exclusion grey_fungus_soup
+PASS explicit configured food risk grey_fungus_soup
+PASS existing dependency eligibility grey_fungus_soup
+PASS experimental FOOD accepted by existing sale capture cheese_rat_steak
+PASS experimental sale confirmed by real ownership and paid delta cheese_rat_steak
+PASS sale report classification cheese_rat_steak
+PASS existing case linkage /normal exclusion cheese_rat_steak
+PASS explicit configured food risk cheese_rat_steak
+PASS existing dependency eligibility cheese_rat_steak
+PASS experimental FOOD accepted by existing sale capture caramel_steak
+PASS experimental sale confirmed by real ownership and paid delta caramel_steak
+PASS sale report classification caramel_steak
+PASS existing case linkage /normal exclusion caramel_steak
+PASS explicit configured food risk caramel_steak
+PASS existing dependency eligibility caramel_steak
+PASS experimental FOOD accepted by existing sale capture charred_sauce_rice
+PASS experimental sale confirmed by real ownership and paid delta charred_sauce_rice
+PASS sale report classification charred_sauce_rice
+PASS existing case linkage /normal exclusion charred_sauce_rice
+PASS explicit configured food risk charred_sauce_rice
+PASS existing dependency eligibility charred_sauce_rice
+PASS experimental FOOD accepted by existing sale capture mycelium_noodles
+PASS experimental sale confirmed by real ownership and paid delta mycelium_noodles
+PASS sale report classification mycelium_noodles
+PASS existing case linkage /normal exclusion mycelium_noodles
+PASS explicit configured food risk mycelium_noodles
+PASS existing dependency eligibility mycelium_noodles
+PASS experimental FOOD accepted by existing sale capture mushroom_milk_jelly
+PASS experimental sale confirmed by real ownership and paid delta mushroom_milk_jelly
+PASS sale report classification mushroom_milk_jelly
+PASS existing case linkage /normal exclusion mushroom_milk_jelly
+PASS explicit configured food risk mushroom_milk_jelly
+PASS existing dependency eligibility mushroom_milk_jelly
+PASS experimental FOOD accepted by existing sale capture happy_research_juice
+PASS experimental sale confirmed by real ownership and paid delta happy_research_juice
+PASS sale report classification happy_research_juice
+PASS existing case linkage /normal exclusion happy_research_juice
+PASS explicit configured food risk happy_research_juice
+PASS existing dependency eligibility happy_research_juice
+PASS return guest remembers experimental product happy_research_juice
+PASS experimental FOOD accepted by existing sale capture mushroom_soaked_bun
+PASS experimental sale confirmed by real ownership and paid delta mushroom_soaked_bun
+PASS sale report classification mushroom_soaked_bun
+PASS existing case linkage /normal exclusion mushroom_soaked_bun
+PASS explicit configured food risk mushroom_soaked_bun
+PASS existing dependency eligibility mushroom_soaked_bun
+PASS experimental FOOD accepted by existing sale capture stretchy_vegetable_pie
+PASS experimental sale confirmed by real ownership and paid delta stretchy_vegetable_pie
+PASS sale report classification stretchy_vegetable_pie
+PASS existing case linkage /normal exclusion stretchy_vegetable_pie
+PASS explicit configured food risk stretchy_vegetable_pie
+PASS existing dependency eligibility stretchy_vegetable_pie
+PASS experimental FOOD accepted by existing sale capture happy_rat_steak
+PASS experimental sale confirmed by real ownership and paid delta happy_rat_steak
+PASS sale report classification happy_rat_steak
+PASS existing case linkage /normal exclusion happy_rat_steak
+PASS explicit configured food risk happy_rat_steak
+PASS existing dependency eligibility happy_rat_steak
+PASS return guest remembers experimental product happy_rat_steak
+PASS original four dependency sales retained happy_drink
+PASS original four dependency sales retained happy_jelly
+PASS original four dependency sales retained happy_pudding
+PASS original four dependency sales retained soaked_pudding
+PASS new happy foods share existing level-six cap
+PASS one-click native event visitor chef
+PASS test actor clearly identified chef
+PASS no duplicate queued actor chef
+PASS queue does not fabricate transaction or penalty chef
+PASS cleanup preserves naturally queued people chef
+PASS one-click native event visitor regular
+PASS test actor clearly identified regular
+PASS no duplicate queued actor regular
+PASS queue does not fabricate transaction or penalty regular
+PASS cleanup preserves naturally queued people regular
+PASS one-click native event visitor bank
+PASS test actor clearly identified bank
+PASS no duplicate queued actor bank
+PASS queue does not fabricate transaction or penalty bank
+PASS cleanup preserves naturally queued people bank
+PASS one-click native event visitor spacer
+PASS test actor clearly identified spacer
+PASS no duplicate queued actor spacer
+PASS queue does not fabricate transaction or penalty spacer
+PASS cleanup preserves naturally queued people spacer
+PASS active same role cannot be duplicated
+PASS unknown event visitor rejected
+PASS scenario exclusively creates test case weak
+PASS scenario no normal case/cash/risk changes weak
+PASS one test investigator queued weak
+PASS preset evidence internally consistent weak
+PASS different ingredient and happy dispute classes weak
+PASS repeated preset does not pile up queued cases weak
+PASS preset opens actual native dialogue options weak
+PASS scenario exclusively creates test case ingredient
+PASS scenario no normal case/cash/risk changes ingredient
+PASS one test investigator queued ingredient
+PASS preset evidence internally consistent ingredient
+PASS different ingredient and happy dispute classes ingredient
+PASS repeated preset does not pile up queued cases ingredient
+PASS preset opens actual native dialogue options ingredient
+PASS scenario exclusively creates test case happy
+PASS scenario no normal case/cash/risk changes happy
+PASS one test investigator queued happy
+PASS preset evidence internally consistent happy
+PASS different ingredient and happy dispute classes happy
+PASS repeated preset does not pile up queued cases happy
+PASS preset opens actual native dialogue options happy
+PASS scenario exclusively creates test case review
+PASS scenario no normal case/cash/risk changes review
+PASS one test investigator queued review
+PASS preset evidence internally consistent review
+PASS different ingredient and happy dispute classes review
+PASS review preset advances only its test deadline
+PASS repeated preset does not pile up queued cases review
+PASS preset opens actual native dialogue options review
+PASS invalid preset does not alter test data
+PASS all nine registered note routes food_praise_note
+PASS all nine registered note routes food_concern_note
+PASS all nine registered note routes food_threat_note
+PASS all nine registered note routes dependency_threat_note
+PASS all nine registered note routes original_foodbank_thanks
+PASS all nine registered note routes original_foodbuyer_question
+PASS all nine registered note routes original_foodbuyer_happy_question
+PASS all nine registered note routes melon_door_note
+PASS all nine registered note routes melon_ripe_door_note
+PASS direct notes do not reset story or award money
+PASS full counter delivery reports failure
+PASS unknown note never invokes native delivery
+PASS cross-save cleanup cannot remove newly loaded people
+PASS real F9 event button routes to visitor launcher
+PASS refund test never invents a payable complaint
+PASS ordinary meat is not confiscation target raw_meat
+PASS ordinary meat is not confiscation target small_raw_meat
+PASS ordinary meat is not confiscation target morsel
+PASS ordinary meat is not confiscation target small_morsel
+PASS ordinary meat is not confiscation target dc_ing_rat_morsel
+PASS ordinary meat is not confiscation target dc_ing_rat_meat
+PASS ordinary meat is not confiscation target dc_ing_rat_mince
+PASS ordinary meat is not confiscation target dc_ing_rat_patty
+PASS legacy omitted collections load without fabricated evidence
+PASS production serializer writes actual case and trade arrays
+PASS new transaction persists after affected legacy header
+PASS nested evidence survives production save
+PASS reload has a current case for investigator
+PASS legacy case sequence retained
+PASS internal snapshot excluded from persisted document
+PASS two options maximum in weak depth 0
+PASS short dialogue or numeric line weak
+PASS short dialogue or numeric line weak
+PASS two options maximum in weak depth 1
+PASS short dialogue or numeric line weak
+PASS two options maximum in weak depth 2
+PASS short dialogue or numeric line weak
+PASS short dialogue or numeric line weak
+PASS short dialogue or numeric line weak
+PASS short dialogue or numeric line weak
+PASS compact navigation weak
+PASS two options maximum in ingredient depth 0
+PASS short dialogue or numeric line ingredient
+PASS short dialogue or numeric line ingredient
+PASS two options maximum in ingredient depth 1
+PASS short dialogue or numeric line ingredient
+PASS two options maximum in ingredient depth 2
+PASS short dialogue or numeric line ingredient
+PASS short dialogue or numeric line ingredient
+PASS short dialogue or numeric line ingredient
+PASS short dialogue or numeric line ingredient
+PASS compact navigation ingredient
+PASS two options maximum in happy depth 0
+PASS short dialogue or numeric line happy
+PASS short dialogue or numeric line happy
+PASS two options maximum in happy depth 1
+PASS short dialogue or numeric line happy
+PASS two options maximum in happy depth 2
+PASS short dialogue or numeric line happy
+PASS short dialogue or numeric line happy
+PASS short dialogue or numeric line happy
+PASS short dialogue or numeric line happy
+PASS compact navigation happy
+PASS two options maximum in review depth 0
+PASS short dialogue or numeric line review
+PASS short dialogue or numeric line review
+PASS short dialogue or numeric line review
+PASS short dialogue or numeric line review
+PASS short dialogue or numeric line review
+PASS two options maximum in review depth 1
+PASS short dialogue or numeric line review
+PASS two options maximum in review depth 2
+PASS short dialogue or numeric line review
+PASS short dialogue or numeric line review
+PASS short dialogue or numeric line review
+PASS short dialogue or numeric line review
+PASS short dialogue or numeric line review
+PASS compact navigation review
+PASS first reminder logged without decision visit
+PASS automatic reminder cannot debit or order remedy
+PASS clean due review auto completes without arrival
+PASS arrival does not execute contested review before choice
+PASS formal case still needs player decision
+PASS food affairs contains evidence and procurement details
+PASS unknown evidence cannot mutate state
+PASS complaint links existing trade without inventing a sale
+PASS duplicate complaint does not stack scores
+PASS undercover links existing actual test trade
+PASS violation cannot precede remedy
+PASS violation belongs to selected case not most recent active case
+PASS evidence editor changes no normal risk or cash
+PASS new evidence stores narrative reason
+PASS happy complaint has additive opening
+PASS ingredient complaint has distinct opening
+PASS short evidence scene 成交记录
+PASS short evidence scene 顾客投诉
+PASS short evidence scene 暗访购买
+PASS short evidence scene 现场查获
+PASS short evidence scene 整改违规
+PASS revoked evidence cannot drive accusation
+PASS narrative display does not add evidence or charge cash
+PASS narrative persists in existing evidence save format
+PASS arrival waits for explicit inspection confirmation
+PASS no hiding or preparation choice in actual menu
+PASS investigator never teaches hiding places
+PASS moving stock before choice cannot trigger inspection
+PASS confirmation reads current post-hiding inventory
+PASS completed inspection cannot replay evidence
+PASS confiscation awaits confirmation without dedicated hiding choice
+PASS unconfirmed confiscation persists over load
+TOTAL 356

@@ -6,11 +6,12 @@ public static class DarkCuisineClassification {
  public const string Tag = "DC_DARK_CUISINE";
  static readonly HashSet<string> DarkFoods = new HashSet<string> {
   "dc_food_boiled_burger", "dc_food_boiled_rat_burger", "dc_food_soup_bread", "dc_food_scrap_can",
-  "dc_food_burnt_rice", "dc_food_soaked_pudding", "dark_cuisine_rat_soup", "dc_food_special_burger",
-  "dc_food_special_pasta", "dc_food_mixed_can", "dc_food_happy_drink", "dc_food_happy_pudding",
-  "dc_food_happy_jelly", "dc_food_rat_fried_rice", "dc_food_rat_skewer", "dc_food_mystery_soup"
+  "dc_food_burnt_rice", "dc_food_soaked_pudding",  
+    "dc_food_happy_drink", "dc_food_happy_pudding",
+  "dc_food_happy_jelly"
  };
- public static bool IsDark(string id) { return id != null && DarkFoods.Contains(id); }
+ public static bool IsDark(string id) { return id != null && (DarkFoods.Contains(id)||DarkCuisineExperiments.IsDark(id)); }
+ public static bool IsHappy(string id){return DarkCuisineExperiments.IsHappy(id)||id=="dc_food_happy_drink"||id=="dc_food_happy_pudding"||id=="dc_food_happy_jelly"||id=="dc_food_soaked_pudding";}
  public static void Mark(GameItem item) {
   if(item==null)return;
   item.EnableTag(Tag, true);

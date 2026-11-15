@@ -21,7 +21,10 @@ public static class DarkCuisineMarketReturnPatch {
 public static class DarkCuisineMarketPanelPatch {
  static void Postfix(MapUIManager __instance,AfterhourLocation __0){
   if(__0!=DarkCuisineMarket.Location||DarkCuisineMarket.Window==null)return;
-  DarkCuisineMarket.Window.SetPosition(new Vector2(270f,0f));
+  DarkCuisineUI.FitWindow(DarkCuisineMarket.Window,270f);
+  var close=DarkCuisineMarket.Window.frame!=null?DarkCuisineMarket.Window.frame.closeButton:null;
+  if(close!=null){var rect=close.GetComponent<RectTransform>();if(rect!=null)rect.sizeDelta=new Vector2(36f,36f);var layout=close.GetComponent<UnityEngine.UI.LayoutElement>();if(layout==null)layout=close.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();layout.minWidth=layout.preferredWidth=36f;layout.minHeight=layout.preferredHeight=36f;layout.flexibleWidth=layout.flexibleHeight=0f;var image=close.targetGraphic as UnityEngine.UI.Image;if(image!=null)image.preserveAspect=true;}
+
   if(DarkCuisineMarket.Window.root!=null)foreach(var button in DarkCuisineMarket.Window.root.GetComponentsInChildren<UnityEngine.UI.Button>(true)){if(DarkCuisineMarket.Window.frame!=null&&button==DarkCuisineMarket.Window.frame.closeButton)continue;var text=button.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);if(text!=null&&!string.IsNullOrEmpty(text.text))DarkCuisineMarketStyle.Paint(button);}
  }
 }

@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>disable</Nullable></PropertyGroup><ItemGroup><Compile Include="../../Source/DarkCuisineCounterLetters.cs" Link="CounterLetters.cs"/><Compile Include="../../Source/DarkCuisineStoryEvents.cs" Link="StoryEvents.cs"/><Compile Include="../../Source/DarkCuisineMelonDoorNote.cs" Link="MelonNote.cs"/></ItemGroup></Project>
+

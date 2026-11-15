@@ -1,0 +1,69 @@
+outputs\DarkCuisineMerchant\Source\DarkCuisineExperiments.cs(30,27): warning CS0028: “DarkCuisineExperiments.Main(string)”的签名错误，不能作为入口点
+work\food-reaction-flow-tests\Program.cs(9,235): warning CS0414: 字段“DialogUIManager.isSkipCurrentDialog”已被赋值，但从未使用过它的值
+PASS actual purchase patch installs dedicated reaction chain
+PASS reading pause starts after text display and lasts at least 3.5 seconds
+PASS old short native timer invalidated
+PASS paced timer advances first sentence automatically
+PASS click skips reading pause immediately
+PASS native acceptance sees original dialogue identity
+PASS last reaction returns to original line without early end action
+PASS original action and following story execute once
+PASS typing click completes sentence without skipping it
+PASS second click advances completed sentence
+PASS melon autoplay works without changing global manual setting
+PASS obsolete timer cannot skip a redisplayed sentence
+PASS reaction timers never advance unrelated conversation
+PASS unrelated conversation keeps native automatic flow
+PASS real Harmony sale prefix adds happy dependence line before acceptance
+PASS sale flag and native plus third-party graph survive without replayed deal callbacks
+PASS food line uses paced reading timer
+PASS native short timer cannot skip food line
+PASS food reaction preserves original acceptance identity
+PASS manual skip restores native acceptance once and cancels obsolete food timer
+PASS original acceptance action and foreign continuation run once
+PASS already-played acceptance uses native after-deal path with dark ingredient line
+PASS auto advance reaches after-deal dialogue without duplicate acceptance action
+PASS missing acceptance is supported through native after-deal path
+PASS normal dish praises wholesome food instead of suspicious additives
+PASS dedicated dependent guest keeps existing staged dialogue
+PASS unrelated and foreign items do not acquire meal reactions
+PASS busy dialogue falls back to category report without claiming acceptance played
+PASS same-category fallback logs only once per day
+PASS next day permits fresh feedback
+PASS Harmony finalizer preserves original sale exception
+PASS failed sale finalizer removes thread-local scope
+PASS unrelated dialogue during sale remains untouched
+PASS mixed trade emits at most one line per category and rejoins original graph
+PASS melon retains its dedicated easter egg and food categories are distinct
+PASS lab dish actual Harmony sale feedback: grey_fungus_soup
+PASS lab dish feedback category: grey_fungus_soup
+PASS lab dish actual Harmony sale feedback: cheese_rat_steak
+PASS lab dish feedback category: cheese_rat_steak
+PASS lab dish actual Harmony sale feedback: caramel_steak
+PASS lab dish feedback category: caramel_steak
+PASS lab dish actual Harmony sale feedback: charred_sauce_rice
+PASS lab dish feedback category: charred_sauce_rice
+PASS lab dish actual Harmony sale feedback: mycelium_noodles
+PASS lab dish feedback category: mycelium_noodles
+PASS lab dish actual Harmony sale feedback: mushroom_milk_jelly
+PASS lab dish feedback category: mushroom_milk_jelly
+PASS lab dish actual Harmony sale feedback: happy_research_juice
+PASS lab dish feedback category: happy_research_juice
+PASS lab dish actual Harmony sale feedback: mushroom_soaked_bun
+PASS lab dish feedback category: mushroom_soaked_bun
+PASS lab dish actual Harmony sale feedback: stretchy_vegetable_pie
+PASS lab dish feedback category: stretchy_vegetable_pie
+PASS lab dish actual Harmony sale feedback: happy_rat_steak
+PASS lab dish feedback category: happy_rat_steak
+PASS first inspector click reveals current line dc_food_investigator
+PASS native auto timer cannot skip inspector line dc_food_investigator
+PASS second inspector click advances once dc_food_investigator
+PASS last inspector line waits for click dc_food_investigator
+PASS choice page retains native scheduling dc_food_investigator
+PASS first inspector click reveals current line dc_test_investigator
+PASS native auto timer cannot skip inspector line dc_test_investigator
+PASS second inspector click advances once dc_test_investigator
+PASS last inspector line waits for click dc_test_investigator
+PASS choice page retains native scheduling dc_test_investigator
+PASS ordinary customers keep original automatic flow
+PASS pause has upper bound

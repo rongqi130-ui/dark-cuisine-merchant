@@ -16,6 +16,14 @@ public static class KitchenCraftSafety {
 
  public static void Clear() { outputs.Clear(); }
 
+ public static bool IsRecoveryStorage(GraphNodeStorage source) {
+  var seen=new HashSet<GraphNodeStorage>();var queue=new Queue<GraphNodeStorage>();if(source!=null)queue.Enqueue(source);
+  while(queue.Count>0){var node=queue.Dequeue();if(!seen.Add(node))continue;
+   var item=node as GameItem;if(item!=null&&item.identifier=="dc_kitchen_station")return true;
+   var parents=node.parents;if(parents!=null)foreach(var parent in parents)if(parent!=null)queue.Enqueue(parent);
+  }return false;
+ }
+
  public static bool TryGetOutput(CraftingRecipe recipe, out string outputId) {
   if (recipe == null) { outputId = null; return false; }
   return outputs.TryGetValue(recipe, out outputId);
@@ -25,6 +33,10 @@ public static class KitchenCraftSafety {
 [HarmonyPatch(typeof(CraftingRecipe), "TryCraftInside", new Type[] { typeof(GraphNodeStorage), typeof(GraphNodeStorage) })]
 public static class KitchenCraftSafetyPatch {
  static bool Prefix(CraftingRecipe __instance, GraphNodeStorage __0, GraphNodeStorage __1, ref List<GameItem> __result) {
+  // Also cover recipe objects retained by an older save or supplied by another mod.
+  if(KitchenCraftSafety.IsRecoveryStorage(__0)){
+   __result=new List<GameItem>();Debug.LogWarning("[DarkCuisine] Old workbench is recovery-only; use the new kitchen to cook.");return false;
+  }
   string id;
   if (!KitchenCraftSafety.TryGetOutput(__instance, out id)) return true;
 

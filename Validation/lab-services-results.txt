@@ -1,0 +1,50 @@
+PASS enable defers player store registration
+[DarkCuisine] Wild service registration will retry: not ready
+PASS registration failure contained for later retry
+PASS retry installs six food services
+PASS all food definitions have no unlock prerequisite
+PASS old saved prerequisite and icon migrated
+PASS migration retains saved state and cooldown
+PASS vanilla network state untouched
+PASS native three day cooldown preserved
+PASS reinstall does not replace runtime entries
+PASS no issue cannot waste service purchase
+PASS risk permits food services without querying original fixer
+PASS food readiness permits absent fixer and leaves vanilla readiness
+PASS native readiness failure including cooldown is not overridden
+PASS native service callback lowers risk without duplicate charge
+PASS shared cooldown still gates all food services
+PASS cooldown expiry retains delay risk threshold
+PASS active case retains service applicability rules
+PASS case service clears active case and retains existing compensation
+PASS delay service still delays food inspection
+PASS menu cannot use food service without active business day
+PASS new complete illustration registered without crop or manual sprite
+PASS repeat asset preparation releases prior generated sprite
+PASS foreign mod artwork untouched
+PASS new services independent of investigation shared cooldown
+PASS native supply callback grants saved coupon without second charge
+PASS pending coupon cannot stack
+PASS consuming coupon does not bypass independent three-day cooldown
+PASS supply does not block referral or alter food risk
+PASS referrals do not arrive on purchase day
+PASS review penalty postpones referral arrivals
+PASS two referrals enter random queue positions without removing foreign customers
+PASS referrals accept vanilla food and mod recipes
+PASS queued referrals not fulfilled or duplicated by regeneration
+PASS hook reload retains saved referral tickets and queue deduplication
+PASS arrival fulfills exactly one ticket once
+PASS lost queue rebuilds only outstanding ticket
+PASS native arrival patch completes remaining ticket after cooldown
+PASS no complaint cannot waste appointment service
+PASS appointment creates complaint despite daily guard and prioritizes native index zero
+PASS appointment does not refund or change risk automatically
+PASS queued appointment cannot be purchased twice
+PASS repeat queue does not duplicate booked complaint
+PASS appointment reprioritizes an already queued complaint
+PASS booked complaint uses existing in-person refund action
+PASS appointment refund callback still idempotent
+PASS cannot book complaint already in active conversation
+PASS resolved claim clears stale appointment without creating obsolete visitor
+PASS each new service has its own full illustration
+PASS disable removes food services and hooks

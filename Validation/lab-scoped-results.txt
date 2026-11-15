@@ -1,0 +1,9 @@
+PASS placement failure keeps callback gift
+PASS stack rollback subtracts own unit and preserves callback additions
+PASS output placed
+PASS ingredient rollback adds own debits without erasing callback changes
+PASS new output placed
+PASS new output merged with external units keeps external units
+PASS batch outputs forming new stack fully undo
+PASS committed operation cannot be rolled back
+PASS moved target reports conflict instead of touching unrelated inventories

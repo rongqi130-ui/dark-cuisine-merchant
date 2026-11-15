@@ -7,7 +7,7 @@ public static class DarkCuisineCustomerFood {
   return !string.IsNullOrEmpty(id)&&id.StartsWith("dc_happy_return_",StringComparison.Ordinal);
  }
  public static bool IsFinishedFood(string id){
-  if(DarkCuisineWatermelon.IsWatermelon(id))return true;
+  if(DarkCuisineExperiments.IsFood(id)||DarkCuisineWatermelon.IsWatermelon(id))return true;
   if(id=="dark_cuisine_rat_soup"||id=="dark_cuisine_fruit_milk"||id=="dark_cuisine_cheese_soup")return true;
   if(string.IsNullOrEmpty(id))return false;
   foreach(var recipe in DarkCuisineRecipes.recipes)if(id=="dc_food_"+recipe.id)return true;

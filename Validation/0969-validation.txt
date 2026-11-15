@@ -1,0 +1,9 @@
+PASS laboratory source-linked isolation: 438 assertions
+TOTAL 356
+PASS disable removes food services and hooks
+PASS vanilla icon resolves item atlas
+PASS pause has upper bound
+PASS moved target reports conflict instead of touching unrelated inventories
+Refused=False Methods=888 Error=
+Capabilities=
+

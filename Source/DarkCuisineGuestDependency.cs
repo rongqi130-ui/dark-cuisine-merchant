@@ -45,6 +45,7 @@ public static class DarkCuisineGuestDependency {
   if (!int.TryParse(client.identifier.Substring(Prefix.Length), out slot) || slot < 0 || slot >= MaxGuests) return -1;
   return GetInt(slot, "active", 0) == 1 ? slot : -1;
  }
+ public static bool CanNamePrice(StoreClient client){int slot=ParseReturningSlot(client);return slot>=0&&EffectiveLevel(slot,Today())>=5&&GetInt(slot,"misses",0)==0;}
  static bool EligibleOriginal(StoreClient client) {
   return client != null && client.IsClientBuying() &&
     ((client.IsPersonalConsumption && client.CanReturn && client.CanReturnAsBuyer) || client.identifier == "dc_food_regular") &&
@@ -56,7 +57,7 @@ public static class DarkCuisineGuestDependency {
   for (int i = 0; i < MaxGuests; i++) if (EffectiveLevel(i, day) == 0 && GetInt(i, "next_day", day) < day) return i;
   return -1;
  }
- static bool IsHappyFood(string id) { return id == "dc_food_soaked_pudding" || id == "dc_food_happy_drink" || id == "dc_food_happy_pudding" || id == "dc_food_happy_jelly"; }
+ static bool IsHappyFood(string id) { return DarkCuisineClassification.IsHappy(id); }
 
  // Call only after the original SellItem method returns successfully. One sale raises one level.
  public static void RecordSale(PlayerStore store, string itemIdentifier) {
@@ -126,8 +127,9 @@ public static class DarkCuisineGuestDependency {
     int misses=GetInt(i,"misses",0);string name=GetText(i,"name","顾客");
     if(misses>=3&&DarkCuisinePenalty.MaySevere(day)&&EffectiveLevel(i,day)>=2&&!store.isVandalized&&store.daySinceLastVandalism>=2&&GetInt(i,"damage_done",0)==0){
      store.isVandalized=true;store.daySinceLastVandalism=0;DarkCuisinePenalty.SevereOccurred(day);SetInt(i,"damage_done",1);DarkCuisineStoryEvents.QueueDependencyThreat();
+     DarkCuisineHistory.Add(name+"多次未买到料理后破坏了店铺。");
      store.AddNightLog("一位多次空手而归的顾客破坏了店铺。","9c3738");
-    }else if(misses>=2){store.AddNightLog(name+"多次没买到想要的料理，留下了抱怨。","9c3738");}
+    }else if(misses>=2){DarkCuisineHistory.Add(name+"多次没买到想要的料理，留下了抱怨。");store.AddNightLog(name+"多次没买到想要的料理，留下了抱怨。","9c3738");}
     SetInt(i,"complaint_pending",0);
    }
    ModHelper.SetModDataInt(ModId,"dependency_night",day);
