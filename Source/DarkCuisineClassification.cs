@@ -1,4 +1,4 @@
-using HarmonyLib;
+﻿using HarmonyLib;
 using System.Collections.Generic;
 
 // Private classification: retain the game's FOOD type for inventory and cooking compatibility.
@@ -8,7 +8,8 @@ public static class DarkCuisineClassification {
   "dc_food_boiled_burger", "dc_food_boiled_rat_burger", "dc_food_soup_bread", "dc_food_scrap_can",
   "dc_food_burnt_rice", "dc_food_soaked_pudding",  
     "dc_food_happy_drink", "dc_food_happy_pudding",
-  "dc_food_happy_jelly"
+  "dc_food_happy_jelly",
+  "dc_food_rotten_stew", "dc_food_spiced_skewer", "dc_food_wood_bread"
  };
  public static bool IsDark(string id) { return id != null && (DarkFoods.Contains(id)||DarkCuisineExperiments.IsDark(id)); }
  public static bool IsHappy(string id){return DarkCuisineExperiments.IsHappy(id)||id=="dc_food_happy_drink"||id=="dc_food_happy_pudding"||id=="dc_food_happy_jelly"||id=="dc_food_soaked_pudding";}

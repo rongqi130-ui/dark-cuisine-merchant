@@ -5,7 +5,7 @@ public class GridShape{public GridShape Clone()=>new();}public class GameGridInv
 public class GameItem{
  public GridShape modifiedShape=new();int count=1;public string identifier;public GameInventory parentInventory;public bool dead;public Action<GameItem> onValidate;
  public int unitCount{[MethodImpl(MethodImplOptions.NoInlining)]get=>count;[MethodImpl(MethodImplOptions.NoInlining)]set{count=value;}}
- public int MaxNumRemove()=>unitCount;
+ public bool pinned,locked,owned=true; public int MaxNumRemove()=>locked?0:unitCount;
  [MethodImpl(MethodImplOptions.NoInlining)]public GameItem SetAmount(int n){unitCount=n;onValidate?.Invoke(this);return this;}
  public void Destroy(){parentInventory?.items.Remove(this);parentInventory=null;dead=true;}
 }
@@ -18,11 +18,12 @@ public static class GraphUtils{
  public static bool CanAccept(GameGridInventory inv,GameItem p)=>true;
  public static int TryAcceptAll(GameGridInventory inv,GameItem p,int n){before?.Invoke(inv,p);if(fail)return 1;if(mergeTarget!=null)SlotMarker.StackItemUnchecked(p,mergeTarget,p.unitCount);else inv.Put(p);if(throwAfter)throw new Exception("injected placement failure");return 0;}
 }
-class Program{
+partial class Program{
  static void Check(bool c,string s){if(!c)throw new Exception(s);Console.WriteLine("PASS "+s);}
  static GameItemElement Item(GameGridInventory inv,string id,int n=1){var x=new GameItemElement{identifier=id,unitCount=n};inv.Put(x);return x;}
  static void Reset(){GraphUtils.before=null;GraphUtils.mergeTarget=null;GraphUtils.fail=false;GraphUtils.throwAfter=false;}
  static void Main(){new Harmony("dark.cuisine.audit.tests").PatchAll(typeof(DarkCuisineTransaction).Assembly);
+ GiftTests();
  Reset();var inv=new GameGridInventory();var p=new GameItemElement();var tx=new DarkCuisineTransaction();tx.Own(p);GameItem gift=null;GraphUtils.before=(i,x)=>gift=Item(i,"gift");GraphUtils.fail=true;Check(!tx.Insert(inv,p)&&tx.Rollback()&&inv.items.Contains(gift),"placement failure keeps callback gift");
  Reset();inv=new();var target=Item(inv,"rice",4);tx=new();p=new();tx.Own(p);GraphUtils.mergeTarget=target;target.onValidate=x=>{x.unitCount+=5;Item(inv,"gift");};GraphUtils.throwAfter=true;try{tx.Insert(inv,p);}catch{}target.onValidate=null;Check(tx.Rollback()&&target.unitCount==9&&inv.items.Exists(x=>x.identifier=="gift"),"stack rollback subtracts own unit and preserves callback additions");
  Reset();inv=new();var a=Item(inv,"a",3);var b=Item(inv,"b",3);tx=new();p=new();tx.Own(p);Check(tx.Insert(inv,p),"output placed");a.onValidate=x=>{x.unitCount+=5;Item(inv,"gift");};b.onValidate=x=>throw new Exception("ingredient validation failure");try{tx.Consume(a,1);tx.Consume(b,1);}catch{}a.onValidate=b.onValidate=null;Check(tx.Rollback()&&a.unitCount==8&&b.unitCount==3&&!inv.items.Contains(p)&&inv.items.Exists(x=>x.identifier=="gift"),"ingredient rollback adds own debits without erasing callback changes");

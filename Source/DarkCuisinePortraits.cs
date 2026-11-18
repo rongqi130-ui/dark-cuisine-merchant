@@ -1,17 +1,24 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 
 // Preserve the original sprite in saves; substitute only our named characters at display time.
 public static class DarkCuisinePortraits {
  public const string ChefKey="dc_character_laozhou_full", InspectorKey="dc_character_alan";
+ // Betrayal vendors: PNG file name (without .png) is the key. Replace the file in Textures/Items to change art.
+ public static readonly string[] VendorKeys={"dc_character_wang_full","dc_character_cai_full","dc_character_po_full","dc_character_jing_full","dc_character_zhou_trader_full"};
  static Sprite chef,inspector,chefNative,inspectorNative,chefAsset,inspectorAsset;
+ static readonly Dictionary<string,Sprite> vendorImages=new Dictionary<string,Sprite>();
+ static readonly Dictionary<string,Sprite> vendorNative=new Dictionary<string,Sprite>();
+ static readonly Dictionary<string,Sprite> vendorAsset=new Dictionary<string,Sprite>();
  static Sprite FindAsset(string key){
   if(ModLoader.Mods==null)return null;
   foreach(var mod in ModLoader.Mods){if(mod==null||!mod.IsEnabled||mod.Manifest==null||mod.Manifest.ID!="dark.cuisine.merchant"||mod.Sprites==null)continue;Sprite sprite;if(mod.Sprites.TryGetValue(key,out sprite))return sprite;}
   return null;
  }
  public static bool Has(string key){return FindAsset(key)!=null;}
+ static bool IsVendor(string key){return Array.IndexOf(VendorKeys,key)>=0;}
  // Ignore the soft transparent fringe and inspect only this sprite's atlas rectangle.
  internal static Rect Subject(Sprite image){return SubjectRect(image.texture,image.rect);}
  static Rect SubjectRect(Texture2D texture,Rect rect){
@@ -24,7 +31,7 @@ public static class DarkCuisinePortraits {
   return rect;
  }
  internal static Rect PortraitArea(Rect subject,bool isChef){
-  // Full-body chef artwork needs a portrait viewport, measured from its visible width.
+  // Full-body artwork needs a portrait viewport, measured from its visible width.
   // Keep the head/shoulders at the top; do not crop a fixed percentage of the file.
   if(isChef){float height=Math.Min(subject.height,subject.width/.75f);return new Rect(subject.x,subject.y+subject.height-height,subject.width,height);}
   return subject;
@@ -35,17 +42,11 @@ public static class DarkCuisinePortraits {
   return new Rect(frame.x+(frame.width-width)*.5f,frame.y,width,height);
  }
  static void Release(Sprite sprite){if(sprite==null)return;var texture=sprite.texture;UnityEngine.Object.Destroy(sprite);if(texture!=null)UnityEngine.Object.Destroy(texture);}
- public static Sprite Get(SpriteDict dict,string key){
-  bool isChef=key==ChefKey;Sprite native=null;
+ static Sprite Compose(SpriteDict dict,Sprite asset,Sprite native,bool portraitCrop){
   try{
-   var asset=FindAsset(key);if(asset==null||dict==null)return null;
-   string fallback=ModHelper.GetModData("dark.cuisine.merchant",isChef?"story_chef_sprite":"story_inspector_sprite","");
-   if(string.IsNullOrEmpty(fallback)||fallback==ChefKey||fallback==InspectorKey)fallback=isChef?SpriteDict.GetRandomChefSpriteName():SpriteDict.GetRandomScientistSpriteName();
-   native=dict.GetSprite(fallback);if(native==null||native.pixelsPerUnit<=0||native.rect.width<1||native.rect.height<1||native.bounds.size.y<=0)return null;
-   var cached=isChef?chef:inspector;
-   if(cached!=null&&ReferenceEquals(isChef?chefNative:inspectorNative,native)&&ReferenceEquals(isChef?chefAsset:inspectorAsset,asset))return cached;
-   Rect area=SubjectRect(asset.texture,PortraitArea(Subject(asset),isChef)),frame=Subject(native);
-   if(area.width<1||area.height<1||frame.width<1||frame.height<1)return native;
+   if(asset==null||native==null||dict==null||native.pixelsPerUnit<=0||native.rect.width<1||native.rect.height<1||native.bounds.size.y<=0)return null;
+   Rect area=SubjectRect(asset.texture,PortraitArea(Subject(asset),portraitCrop)),frame=Subject(native);
+   if(area.width<1||area.height<1||frame.width<1||frame.height<1)return null;
    // Reuse the native canvas, anchor and world size. Padding is newly transparent,
    // so alignment never depends on out-of-range pivots or the source's blank margins.
    float factor=Math.Max(1f,Math.Min(8f,768f/Math.Max(native.rect.width,native.rect.height)));
@@ -62,21 +63,48 @@ public static class DarkCuisinePortraits {
    }
    var texture=new Texture2D(width,height,TextureFormat.RGBA32,false);texture.filterMode=FilterMode.Point;texture.wrapMode=TextureWrapMode.Clamp;texture.SetPixels32(output);texture.Apply(false,false);
    var result=Sprite.Create(texture,new Rect(0,0,width,height),new Vector2(native.pivot.x/native.rect.width,native.pivot.y/native.rect.height),height/native.bounds.size.y,0,SpriteMeshType.FullRect);
-   result.name="DCM_character_"+key;
-   Release(cached);
-   if(isChef){chef=result;chefNative=native;chefAsset=asset;}else{inspector=result;inspectorNative=native;inspectorAsset=asset;}
    return result;
-  }catch(Exception e){Debug.LogWarning("DarkCuisine portrait: "+e.Message);return native;}
+  }catch(Exception e){Debug.LogWarning("DarkCuisine portrait: "+e.Message);return null;}
  }
- public static void Clear(){Release(chef);Release(inspector);chef=null;inspector=null;chefNative=null;inspectorNative=null;chefAsset=null;inspectorAsset=null;}
+ public static Sprite Get(SpriteDict dict,string key){
+  bool isChef=key==ChefKey;bool vendor=IsVendor(key);if(!isChef&&key!=InspectorKey&&!vendor)return null;
+  try{
+   var asset=FindAsset(key);if(asset==null||dict==null)return null;
+   Sprite native;
+   if(vendor){
+    // Vendors share a native chef-template canvas; keep a stable fallback in saves-free memory.
+    if(!vendorNative.TryGetValue(key,out native)||native==null)native=dict.GetSprite(SpriteDict.GetRandomChefSpriteName());
+   }else{
+    string fallback=ModHelper.GetModData("dark.cuisine.merchant",isChef?"story_chef_sprite":"story_inspector_sprite","");
+    if(string.IsNullOrEmpty(fallback)||fallback==ChefKey||fallback==InspectorKey)fallback=isChef?SpriteDict.GetRandomChefSpriteName():SpriteDict.GetRandomScientistSpriteName();
+    native=dict.GetSprite(fallback);
+   }
+   if(native==null)return null;
+   Sprite cached;Sprite cachedNative,cachedAsset;
+   if(vendor){vendorImages.TryGetValue(key,out cached);vendorNative.TryGetValue(key,out cachedNative);vendorAsset.TryGetValue(key,out cachedAsset);}
+   else{cached=isChef?chef:inspector;cachedNative=isChef?chefNative:inspectorNative;cachedAsset=isChef?chefAsset:inspectorAsset;}
+   if(cached!=null&&ReferenceEquals(cachedNative,native)&&ReferenceEquals(cachedAsset,asset))return cached;
+   var result=Compose(dict,asset,native,vendor||isChef);if(result==null)return vendor?null:native;
+   result.name="DCM_character_"+key;
+   if(vendor){Sprite old;if(vendorImages.TryGetValue(key,out old))Release(old);vendorImages[key]=result;vendorNative[key]=native;vendorAsset[key]=asset;}
+   else{Release(cached);if(isChef){chef=result;chefNative=native;chefAsset=asset;}else{inspector=result;inspectorNative=native;inspectorAsset=asset;}}
+   return result;
+  }catch(Exception e){Debug.LogWarning("DarkCuisine portrait: "+e.Message);return null;}
+ }
+ public static void Clear(){Release(chef);Release(inspector);chef=null;inspector=null;chefNative=null;inspectorNative=null;chefAsset=null;inspectorAsset=null;
+  foreach(var s in vendorImages.Values)Release(s);vendorImages.Clear();vendorNative.Clear();vendorAsset.Clear();}
 
 }
 
 [HarmonyPatch(typeof(StoreClient),"GetSprite")]
 public static class DarkCuisineCharacterKeyPatch {
+ // identifier -> portrait key; vendor identifiers map to their named vendor key.
+ public static string VendorKey(string id){
+  switch(id){case "dc_betray_wang":return DarkCuisinePortraits.VendorKeys[0];case "dc_betray_cai":return DarkCuisinePortraits.VendorKeys[1];case "dc_betray_po":return DarkCuisinePortraits.VendorKeys[2];case "dc_betray_jing":return DarkCuisinePortraits.VendorKeys[3];case "dc_betray_zhou_trader":return DarkCuisinePortraits.VendorKeys[4];default:return null;}
+ }
  static void Postfix(StoreClient __instance,ref string __result){
   if(__instance==null)return;
-  string key=__instance.identifier=="dc_neighbour_chef"?DarkCuisinePortraits.ChefKey:(__instance.identifier=="dc_food_investigator"||__instance.identifier=="dc_test_investigator")?DarkCuisinePortraits.InspectorKey:null;
+  string key=__instance.identifier=="dc_neighbour_chef"?DarkCuisinePortraits.ChefKey:(__instance.identifier=="dc_food_investigator"||__instance.identifier=="dc_test_investigator")?DarkCuisinePortraits.InspectorKey:VendorKey(__instance.identifier);
   if(key!=null&&DarkCuisinePortraits.Has(key))__result=key;
  }
 }
@@ -84,7 +112,7 @@ public static class DarkCuisineCharacterKeyPatch {
 [HarmonyPatch(typeof(SpriteDict),"GetSprite")]
 public static class DarkCuisineCharacterSpritePatch {
  static bool Prefix(SpriteDict __instance,string __0,ref Sprite __result){
-  if(__0!=DarkCuisinePortraits.ChefKey&&__0!=DarkCuisinePortraits.InspectorKey)return true;
+  if(__0!=DarkCuisinePortraits.ChefKey&&__0!=DarkCuisinePortraits.InspectorKey&&Array.IndexOf(DarkCuisinePortraits.VendorKeys,__0)<0)return true;
   Sprite image=DarkCuisinePortraits.Get(__instance,__0);if(image==null)return true;__result=image;return false;
  }
 }

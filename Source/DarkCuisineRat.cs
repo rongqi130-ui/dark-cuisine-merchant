@@ -1,4 +1,4 @@
-// Legacy item IDs remain loadable only. All new acquisition uses native meat.
+﻿// Legacy item IDs remain loadable only. All new acquisition uses native meat.
 // IsRat is a historical recipe API alias for any supported raw meat.
 public static class DarkCuisineRat {
  public const string MorselId="dc_ing_rat_morsel";

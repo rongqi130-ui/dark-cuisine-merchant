@@ -4,10 +4,10 @@ using UnityEngine;
 
 public static partial class DarkCuisineFoodCases {
  public static bool BusinessReady(int day){return !corrupted&&day>=1&&day>=Get("business_first_day",int.MaxValue)+3L&&Get("business_sale_days")>=3&&Get("sale_serial")>=6&&DarkCuisinePenalty.Risk>=10&&day>=Get("inspector_delay");}
- public static bool FormalReady(Case c,bool test=false){return c!=null&&Score(c)>=50&&c.evidence.Exists(e=>!e.revoked&&(e.kind=="顾客投诉"||e.kind=="暗访购买"||e.kind=="现场查获"||e.kind=="整改违规"))&&(test||BusinessReady(Today)&&Get("inspector_noticed")==1&&Today>=Get("inspector_notice_day")+2&&Get("sale_serial")>Get("inspector_notice_sale"));}
+ public static bool FormalReady(Case c,bool test=false){return c!=null&&Score(c)>=50&&!Paused(c)&&c.evidence.Exists(e=>!e.revoked&&(e.kind=="顾客投诉"||e.kind=="暗访购买"||e.kind=="现场查获"||e.kind=="整改违规"))&&(test||BusinessReady(Today)&&Get("inspector_noticed")==1&&Today>=Get("inspector_notice_day")+2&&Get("sale_serial")>Get("inspector_notice_sale"));}
  public static bool TryUndercover(StoreClientManager manager,bool test=false,string requested=null){
   if(manager==null||manager.clientStack==null||!test&&(!BusinessReady(Today)||Get("inspector_noticed")!=1||Today<Get("inspector_notice_day")+2||Get("sale_serial")<=Get("inspector_notice_sale")||Today<Get("undercover_next")))return false;
-  var s=Read(test);if(corrupted&&!test)return false;var c=string.IsNullOrEmpty(requested)?Current(s):Find(s,requested);if(!Open(c)||c.remedy||c.searchPending)return false;
+  var s=Read(test);if(corrupted&&!test)return false;var c=string.IsNullOrEmpty(requested)?Current(s):Find(s,requested);if(!Open(c)||Paused(c)||c.remedy||c.searchPending)return false;
   foreach(var ticket in s.tickets)if(!ticket.fulfilled&&Today-ticket.day<=3)return false;
   var client=new StoreClient();ModHelper.SetClientSource(client,Mod);client.identifier=(test?"dc_test_visit_":"dc_food_guest_")+Guid.NewGuid().ToString("N");client.displayName="买晚饭的顾客";client.spriteName=SpriteDict.GetRandomChefSpriteName();client.clientFaction=StoreClient.FACTION_LOWER;client.clientIntent=StoreClient.ClientIntent.BUY;client.dismissable=true;client.CanReturn=false;client.CanReturnAsBuyer=false;client.SetBudget(600);client.clientBuyingIdList.Add(c.item);client.AddBasicCheck();client.mainDialogue.SetText("CLIENT","听说你这里有「"+DarkCuisineHistory.FoodName(c.item)+"」，给我看看吧。");client.AddBasicDialog();client.CompleteClientCreation(false);manager.AddClient(client);if(!manager.clientStack.Contains(client))return false;
   DarkCuisineCharacters.RandomizePosition(manager,client);s.tickets.Add(new Ticket{buyer=client.identifier,caseId=c.id,item=c.item,day=Today});Save(s,test);if(!test)Set("undercover_next",Today+3);return true;
@@ -36,6 +36,7 @@ public static partial class DarkCuisineFoodCases {
  static void Order(State s,Case c){c.remedy=true;c.start=Today;c.deadline=Today+3;c.status=Remedy;c.closed=-1;s.active=c.id;Log(s,"案件 "+c.id+" 开始三天整改，截止第 "+c.deadline+" 天；允许正常交易，新增违规会记录。",c.test);if(!c.test)DarkCuisineStoryEvents.QueueInvestigation();}
  static string Decide(State s,Case c){
   Validate(s,c);
+  if(Paused(c))return "调查暂缓至第 "+c.pausedUntil+" 天。";
   if(Score(c)<70||!HasFact(c))return "目前证据还不足以实施正式处罚。拒绝解释不会被当作违法证据；本案保留核查，你可以申辩或自愿整改。";
   if(c.penaltyRound>0&&c.repeats<=c.handledRepeats)return "这些事实已经处理过，不重复处罚。";
   if(!c.test&&!DarkCuisinePenalty.MaySevere(Today))return "新增事实已经登记，今天不追加处罚，等待后续复查。";
@@ -43,7 +44,7 @@ public static partial class DarkCuisineFoodCases {
   bool compensation=c.severity>=2||c.repeats>0||c.historyRepeats>0;
   bool search=c.repeats>=2||c.historyRepeats>0||c.severity==1;
   string result="";
-  if(compensation){long value=0;foreach(string id in c.trades){var t=FindTrade(s,id);if(t!=null&&t.caseId==c.id&&t.item==c.item&&t.priceKnown&&!t.refunded)value+=t.paid;}int target=(int)Math.Min(120,Math.Max(20,value*20/100));int existing=0;foreach(var x in s.cases)existing+=Math.Max(0,x.debt);int added=Math.Max(0,Math.Min(120-existing,target-c.compensationAssigned));c.compensationAssigned+=added;c.debt+=added;result+="本次登记赔偿 "+added+" 信用点，尚未扣钱。";}
+  if(compensation){long value=0;foreach(string id in c.trades){var t=FindTrade(s,id);if(t!=null&&t.caseId==c.id&&t.item==c.item&&t.priceKnown&&!t.refunded)value+=t.paid;}int target=(int)Math.Min(120,Math.Max(20,value*20/100));if(c.compensationHalved)target=Math.Max(10,target/2);int existing=0;foreach(var x in s.cases)existing+=Math.Max(0,x.debt);int added=Math.Max(0,Math.Min(120-existing,target-c.compensationAssigned));c.compensationAssigned+=added;c.debt+=added;result+="本次登记赔偿 "+added+" 信用点，尚未扣钱。";}
   if(search){c.searchPending=true;c.searchDeferred=false;c.searchComplete=false;result+="已开具食材检查单，确认后按现场查获物没收。";}
   if(major){c.kind="重大食品案件";result+="本案转入重点监管；采用模组内部处理，不追加原版罪名。";}
   if(!compensation&&!search)result="本次登记监管警告，并要求三天整改，没有扣款或没收。";
@@ -54,17 +55,30 @@ public static partial class DarkCuisineFoodCases {
  public static string Act(string id,string action,bool test=false){if(acting)return "当前交涉正在处理，未重复执行。";acting=true;try{return ActCore(id,action,test);}finally{acting=false;}}
  static string ActCore(string id,string action,bool test){
   var s=Read(test);if(corrupted&&!test)return "案件数据异常，已暂停处罚，原数据保留。";var c=Find(s,id);if(c==null)return "案件不存在，未执行任何操作。";string answer="";
+  if(action.StartsWith("appeal-",StringComparison.Ordinal)&&(!Open(c)||c.penaltyRound>0))return "案件已结束，不重复交涉或收费。";
+  if(Paused(c)&&action!="pay-debt")return "调查暂缓至第 "+c.pausedUntil+" 天。";
   if(action=="pay-debt"){
    if(c.debt<=0)return "本案赔偿已经付清，未重复扣款。";int due=c.debt;if(!Debit(due,test))return "资金不足，未扣款，欠款保留。";c.debt=0;c.compensationPaid+=due;c.refundReturned=false;answer="已收到赔偿 "+due+" 信用点，本案欠款已清零。";
-  }else if(action=="examine"){
-   int removed=Validate(s,c);c.appealed=true;answer=removed>0?"已撤销 "+removed+" 条关联错误的证据。":"已经核对关联交易、料理和证物，没有发现可撤销的错误。解释不会反复降低证据。";
-   if(Score(c)<30){if(!c.searchPending)Close(s,c,Insufficient);answer+="证据不足，取消本案新增处罚；既有独立检查单或旧欠款不凭空删除。";}
-   if(removed>0&&(Score(c)<50||!HasFact(c))&&!c.refundReturned){int refund=c.settlementPaid+c.compensationPaid;if(refund>0){if(!test&&PlayerStore.Instance==null)return "已发现错误，店铺未就绪，退还待下次处理。";if(!test)PlayerStore.Instance.ModCash(refund,false);c.refundReturned=true;c.settlementPaid=0;c.compensationPaid=0;answer+="已一次性退还可追溯的本案扣款 "+refund+" 信用点。";}c.debt=0;c.remedy=false;if(!c.legacy){c.searchPending=false;Close(s,c,Insufficient);}}
-  }else if(action=="explain"){
-   var names=new List<string>();var labNeeds=DarkCuisineExperiments.Ingredients(c.item);if(labNeeds!=null)foreach(string need in labNeeds)names.Add(DarkCuisineRecipes.Name(need));foreach(var r in DarkCuisineRecipes.recipes)if("dc_food_"+r.id==c.item)foreach(string n in r.ingredients)names.Add(DarkCuisineRecipes.Name(n));if(c.item=="dark_cuisine_rat_soup"){names.Add("生肉");names.Add("满瓶净水");}answer=names.Count>0?"本模组登记的实际配方用料为："+string.Join("、",names.ToArray())+"。这说明配方，不替代采购凭证，也不删除已核实投诉。":"没有可核对的模组配方记录，不替你编造原料来源。";
-  }else if(action=="provenance"){
-   if(c.provenanceShown)answer="采购记录已经核对过，不重复增减证据。";else{c.provenanceShown=true;int count=0;foreach(var p in s.purchases)if(p.day<=c.occurred&&p.units>0){bool relevant=DarkCuisineExperiments.MatchesMaterialId(c.item,p.item);foreach(var r in DarkCuisineRecipes.recipes)if("dc_food_"+r.id==c.item)foreach(string need in r.ingredients)if(p.item==need||p.item=="dc_ing_"+need||need=="meat"&&(p.item=="morsel"||p.item=="raw_meat"))relevant=true;if(c.item=="dark_cuisine_rat_soup"&&(p.item==DarkCuisineRat.MorselId||p.item==DarkCuisineRat.MeatId))relevant=true;if(relevant)count++;}answer=count>0?"找到 "+count+" 条本模组实际采购记录，可说明这些原料的采购来源。采购正规不等于成品一定安全，其他有效证据保留。":"没有找到可以对应本案的已保存采购凭证，不能替你补造。旧版未记录的采购也不推定违法。";}
-  }else if(action=="observe"){
+  }else if(action=="appeal-goodwill"){
+   if(c.appealGoodwillUsed)return "已经求过情了。";c.appealGoodwillUsed=true;
+  int businessDays=Today-Get("business_first_day",0);
+  int chance=Math.Min(80,30+(businessDays>=30?20:0)+(c.historyRepeats==0?20:0)+(s.trades.Count>=50?10:0)+(DarkCuisinePenalty.Risk<20?10:0));
+  if(UnityEngine.Random.value*100<chance){c.compensationHalved=true;c.severity=Math.Max(0,c.severity-1);answer="调查员叹了口气。「看你一直老实，这次从轻。」赔偿减半，严重程度降至 "+c.severity+"。";}else{answer="调查员摇了摇头。「规矩是规矩。」";}
+ }else if(action=="appeal-pay"){
+  if(c.appealPayUsed)return "已经用过了。";if(!FormalReady(c,test)||c.legacy&&c.trades.Count==0)return "尚不符合和解条件，未扣款。";int fee=Fee(s,c)*3/2;
+  if(!Debit(fee,test))return "钱不够。";
+  c.appealPayUsed=true;c.settlementPaid+=fee;c.refundReturned=false;Close(s,c,Settled);RiskDown(3,test);
+  answer="付了 "+fee+" 信用点。这事翻篇了。";
+ }else if(action=="appeal-food"){
+  if(c.appealFoodUsed)return "已经用过了。";
+  string giftMessage;if(!test&&!DarkCuisineKitchen.TryGiftHappy(out giftMessage))return giftMessage;
+  c.appealFoodUsed=true;c.compensationHalved=true;
+  answer=test?"【测试】模拟赠送 3 份，真实库存未变。":"已赠送快乐料理 3 份，后续赔偿减半。";
+ }else if(action=="appeal-report"){
+  if(c.appealReportUsed)return "已经用过了。";c.appealReportUsed=true;
+  if(UnityEngine.Random.value<.5f){c.pausedUntil=Today+3;answer="调查员想了想。「行，我们去看看。」本案暂停 3 天。";if(!test){DarkCuisineStoryEvents.QueueBetrayal();DarkCuisineBetrayalVisits.QueueNext();}}
+  else{c.severity=Math.Min(3,c.severity+1);answer="调查员瞪了你一眼。「你少转移话题。」严重程度升至 "+c.severity+"。";}
+ }else if(action=="observe"){
    if(!Open(c))return "本案已经结束，未重复检查。";
    if(c.observationComplete)return "本次现场核对已完成，未重复登记。";
    if(!test){List<GameItem> ready;if(!DarkCuisineConfiscation.Visible(out ready))return "店铺尚未就绪，检查待办保留。";}
@@ -93,6 +107,7 @@ public static partial class DarkCuisineFoodCases {
  }
  public static string Arrive(bool test=false){
   var s=Read(test);if(corrupted&&!test)return "案件存档异常，已暂停处理。";var c=Current(s);if(c==null)return "目前没有需要处理的食品案件。";s.active=c.id;
+  if(Paused(c))return "调查暂缓至第 "+c.pausedUntil+" 天。";
   if(!Open(c)){Save(s,test);return "调查已结案，今天只处理尚未付清的赔偿或已有检查单，不重新立案。";}
   if(!test&&!Due()&&!BusinessReady(Today))return "今天只了解情况，不检查、不罚款。";
   if(!test&&Get("inspector_noticed")==0&&!c.legacy&&!Due()){Set("inspector_noticed",1);Set("inspector_notice_day",Today);Set("inspector_notice_sale",Get("sale_serial"));c.warning=true;Log(s,"调查员首次到访只提醒，不检查、不罚款、不要求停售。");Save(s);return "最近有人对你的料理有疑问。今天先提醒你注意食材和添加物，不检查、不罚款，也不要求停售。";}

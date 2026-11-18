@@ -21,18 +21,25 @@ public static partial class DarkCuisineFoodCases {
   };
   Action<Dialogue> reset=page=>{page.choices.Clear();page.nextDialogue=null;};
   Action<Dialogue> finish=page=>DarkCuisineDialogue.Add(page,"结束交涉","",()=>"今天先到这里。处理记录留在食品事务里。",()=>valid());
+  Action<Dialogue,int> strategies=null;
+  strategies=(page,index)=>{reset(page);page.SetText("CLIENT","交涉方式只对本案生效。");
+   if(index==0){var first=new Dialogue();first.SetStartAction(()=>strategies(first,1));DarkCuisineDialogue.Page(page,"求情 / 赠菜",first);var second=new Dialogue();second.SetStartAction(()=>strategies(second,2));DarkCuisineDialogue.Page(page,"加付和解金 / 举报",second);}
+   else if(index==1){action(page,"求情：请求从轻处理","appeal-goodwill");action(page,"赠送快乐料理 3 份","appeal-food");}
+   else{var c=Find(Read(test),id);action(page,"加付和解金 "+(c==null?0:Fee(Read(test),c)*3/2)+" 信用点","appeal-pay");action(page,"举报：尝试暂缓调查 3 天","appeal-report");}
+  };
   resolve=page=>{reset(page);var c=Find(Read(test),id);page.SetText("CLIENT",Brief(c,test));
    if(c==null||!valid()){finish(page);return;}
    if(FormalReady(c,test)&&Open(c))action(page,"和解 " +Fee(Read(test),c)+" 信用点","settle");
-   else action(page,"申辩：复核错误关联","examine");
+   else finish(page);
    if(Open(c))action(page,"拒绝整改，按证据处理","refuse");else finish(page);
   };
   options=page=>{reset(page);page.SetText("CLIENT","有异议就提出来。证据和处理依据都在食品事务里。");
-   action(page,"申辩：复核证据","examine");
+   var strategy=new Dialogue();strategy.SetStartAction(()=>strategies(strategy,0));DarkCuisineDialogue.Page(page,"申辩 / 交涉",strategy);
    var next=new Dialogue();next.SetStartAction(()=>resolve(next));DarkCuisineDialogue.Page(page,"和解 / 拒绝整改",next);
   };
   build=page=>{reset(page);var c=Find(Read(test),id);page.SetText("CLIENT",valid()?Brief(c,test):"交涉已过期，请重新接待。");
    if(c==null||!valid()||!Open(c)&&!c.searchPending&&c.debt<=0){finish(page);return;}
+   if(Paused(c)){page.SetText("CLIENT","本案暂缓至第 "+c.pausedUntil+" 天，到期再核查。");finish(page);return;}
    if(c.observationPending){
     page.SetText("CLIENT","我来核对这道料理的相关物品。\n确认后开始检查，这次只记录现场情况。");
     action(page,"现在检查现场","observe");
@@ -87,7 +94,8 @@ public static partial class DarkCuisineFoodCases {
   var s=Read();var b=new StringBuilder();
   foreach(var c in s.cases){b.AppendLine(c.id+" · "+DarkCuisineHistory.FoodName(c.item)+" · "+c.status);
    b.AppendLine("证据 "+Score(c)+"/100 | 已付和解 "+c.settlementPaid+" | 已付赔偿 "+c.compensationPaid+" | 待付 "+c.debt);
-   if(c.observationPending)b.AppendLine("现场核对待办；等待玩家确认检查");
+   if(Paused(c))b.AppendLine("调查暂缓至第 "+c.pausedUntil+" 天，检查单与记录保留");
+    if(c.observationPending)b.AppendLine("现场核对待办；等待玩家确认检查");
    if(c.remedy)b.AppendLine("整改截止：第 "+c.deadline+" 天；违规成交 "+c.repeats+" 次");
    foreach(var e in c.evidence)b.AppendLine((e.revoked?"[撤销] ":"[有效] ")+e.kind+" +"+e.points+" · 第 "+e.day+" 天 · "+EvidenceDetail(c,e));
    foreach(string tx in c.trades){var t=FindTrade(s,tx);if(t!=null)b.AppendLine("成交 "+t.id+" · 第 "+t.day+" 天 · "+t.name+" · 数量 "+t.units+" · 实付 "+(t.priceKnown?t.paid.ToString():"未知"));}
@@ -100,7 +108,7 @@ public static partial class DarkCuisineFoodCases {
  }
  // Called only after the existing daily random inspection roll succeeds.
  public static bool NeedsDecisionVisit(){
-  var s=Read();var c=Current(s);if(c==null)return false;
+  var s=Read();var c=Current(s);if(c==null||Paused(c))return false;
   if(Due()){
    if(c.remedy&&Today>=c.deadline&&!c.searchPending&&c.debt<=0&&c.repeats<=c.handledRepeats){Act(c.id,"review");return false;}
    return true;
@@ -166,8 +174,7 @@ public static partial class DarkCuisineFoodCases {
    if(GUILayout.Button("开始三天测试整改")){Order(s,c);Save(s,true);debugMessage="测试整改已开始。";}
    if(GUILayout.Button("模拟整改期间成功销售"))debugMessage=DebugEvidence(c.id,"整改违规");
    if(GUILayout.Button("设置到期并安排复查")){if(!c.remedy)debugMessage="请先开始测试整改。";else{c.deadline=Today;c.status=Review;s.active=c.id;Save(s,true);debugMessage=QueueTestInvestigator()?"测试期限已到，下一位确认复查。":"期限已到；请先完成排队的测试调查员。";}}
-   if(GUILayout.Button("测试申辩与关联校验"))debugMessage=Act(c.id,"examine",true);
-   if(GUILayout.Button("测试证据不足结案"))debugMessage=Act(c.id,"close-weak",true);
+    if(GUILayout.Button("测试证据不足结案"))debugMessage=Act(c.id,"close-weak",true);
    if(GUILayout.Button("准备没收剧情并安排调查员")){c.searchPending=true;c.searchDeferred=false;s.active=c.id;Save(s,true);debugMessage=QueueTestInvestigator()?"检查单已准备；接待时先自行操作库存，确认才检查。":"检查单已保留，请先完成排队调查员。";}
    GUILayout.Space(8);GUILayout.Label("高级：真实交易测试会改变物品和资金。");
    if(GUILayout.Button("安排真实购买的测试暗访顾客")){var store=PlayerStore.Instance;debugMessage=store!=null&&TryUndercover(store.storeClientManager,true,c.id)?"已排队，实际交易仍会扣物品并收入款项。":"未能安排暗访。";}return;

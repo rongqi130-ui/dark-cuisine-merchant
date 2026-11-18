@@ -31,7 +31,7 @@ public static class DarkCuisineRecipes{public class Recipe{public string id,name
 
 public static class DarkCuisineCustomerFood{public static bool IsFinishedFood(string id)=>DarkCuisineExperiments.IsFood(id)||id=="dc_food_happy_drink"||id=="dc_food_special_burger"||id=="dc_food_burger"||id=="dc_food_boiled_burger"||id=="dark_cuisine_rat_soup";}
 public static class DarkCuisineWatermelon{public const string Unripe="unripe",Ripe="ripe";public static bool IsWatermelon(string id)=>id==Unripe||id==Ripe;public static void OnBulkPurchased(PlayerStore p,string id){}}
-public static class DarkCuisineStoryEvents{public static int threats;public static void RecordSale(PlayerStore p,string id){}public static void QueueInvestigation(){}public static void QueueThreat(){threats++;}public static void QueueDependencyThreat(){threats++;}public static void RegisterNote(string a,string b,string c){}public static void Deliver(string a,string b){}}
+public static class DarkCuisineStoryEvents{public static int threats;public static void RecordSale(PlayerStore p,string id){}public static void QueueInvestigation(){}public static void QueueBetrayal(){}public static void QueueThreat(){threats++;}public static void QueueDependencyThreat(){threats++;}public static void RegisterNote(string a,string b,string c){}public static void Deliver(string a,string b){}}
 
 
 public class BargainUIManager{private void RecomputeTradeRepMultiplier(){}}
@@ -52,3 +52,7 @@ public static class DarkCuisineMelonDoorNote {public static void RecordSale(Play
 public static class DarkCuisineCounterLetters{public static bool succeed=true;public static int calls;public static bool Deliver(string id){calls++;return succeed;}}
 
 
+
+public static class DarkCuisineBetrayalVisits{public static void QueueNext(){}}
+
+public static class DarkCuisineKitchen{public static int giftCalls;public static bool TryGiftHappy(out string message){giftCalls++;message="boundary";return false;}}

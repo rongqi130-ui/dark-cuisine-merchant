@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 // Optional story chains involving ordinary vanilla buyers. All progress belongs to this mod.

@@ -18,7 +18,7 @@ public static class DarkCuisinePenalty {
  public static bool ShouldQueueInspector(int day){
   if(InvestigationDue())return true;
   if(!DarkCuisineFoodCases.BusinessReady(day)||!DarkCuisineFoodCases.HasCandidate()||Get("case_active")==1)return false;
-  if(Get("inspector_noticed")==1&&(day<Get("inspector_notice_day")+2||Get("sale_serial")<=Get("inspector_notice_sale")||Get("sale_serial")<=Get("last_case_sale")))return false;
+  if(Get("inspector_noticed")==1&&(day<Get("inspector_notice_day")+2||Get("sale_serial")<=Get("inspector_notice_sale")))return false;
   if(Get("inspector_roll_day",-1)!=day){Set("inspector_roll_day",day);float chance=Risk>=30?.45f:Risk>=18?.30f:.15f;Set("inspector_roll_pass",UnityEngine.Random.value<chance?1:0);}
   return Get("inspector_roll_pass")==1;
  }
@@ -103,10 +103,10 @@ public static class DarkCuisinePenalty {
  static bool Pay(int amount){var store=PlayerStore.Instance;if(store==null||store.playerCash<amount){Report("信用点不足，未扣款。");return false;}store.ModCash(-amount,false);return true;}
  public static void Build(CustomUIBuilder ui){
   viewActions.Clear();viewGroups.Clear();lastView=null;ui.AddHeader("食品事务 · 调查记录",null);ui.AddLabel(Summary(),null);status=ui.Last;DarkCuisineUI.Wrap(status,Summary(),850);
-  string hint="本页查看证据、采购记录并提交申辩。退款由投诉顾客到店交涉；整改、和解、复查、赔偿与食材没收由食品调查员当面处理。\n"+VisitRules+"\n拒绝退款不增加风险；退款降低 1 点风险。停售仅涉及指定料理，交易不拦截；成功成交会加入对应案件，复查时按证据处理。\n"+FineRules+"\n"+DarkCuisineConfiscation.Rules;
+  string hint="本页只读查看证据、采购记录与处罚依据。申辩与交涉（求情、赠菜、加付和解金、举报）由食品调查员到店当面处理；退款由投诉顾客到店交涉。\n"+VisitRules+"\n拒绝退款不增加风险；退款降低 1 点风险。停售仅涉及指定料理，交易不拦截；成功成交会加入对应案件，复查时按证据处理。\n"+FineRules+"\n"+DarkCuisineConfiscation.Rules;
   ui.AddLabel(hint,null);DarkCuisineUI.Wrap(ui.Last,hint,850);
   ui.AddHeader("案件证据与处罚依据",null);ui.AddLabel(DarkCuisineFoodCases.Details(),null);caseDetails=ui.Last;DarkCuisineUI.Wrap(ui.Last,DarkCuisineFoodCases.Details(),850);
-  var selected=DarkCuisineFoodCases.Current(DarkCuisineFoodCases.Read());if(selected!=null){string caseId=selected.id;int generation=DarkCuisineFoodCases.Generation;foreach(string key in new[]{"explain","provenance","examine"}){string action=key;string label=key=="explain"?"核对配方":key=="provenance"?"核对采购凭证":"提交申辩并复核证据";ui.AddButton(label,()=>{if(generation!=DarkCuisineFoodCases.Generation)return;Report(DarkCuisineFoodCases.Act(caseId,action));},null);}}RefreshView();
+  RefreshView();
  }
  public static bool CanUseWildFoodService(int choice){
   int day=Day();

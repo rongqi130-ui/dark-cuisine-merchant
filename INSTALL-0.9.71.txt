@@ -1,0 +1,5 @@
+0.9.71 native developer-mode and F9 config gate
+Backup: C:\Users\lenovo\Documents\Codex\2026-11-06\jie\work\installed-before-0971-20261116-170300
+Target: F:\SteamLibrary\steamapps\common\Probably Stolen\Mods\DarkCuisineMerchant
+DLL SHA256: F6E4D64AC1A3A580F49E4C53F63A8C3553B66E830D4F13178B0922CA1264D1A0
+Build and scan passed; 35 isolation assertions and 5 production integration checks passed.

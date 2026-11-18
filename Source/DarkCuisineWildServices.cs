@@ -1,4 +1,4 @@
-using HarmonyLib;
+﻿using HarmonyLib;
 
 // Native Wild network tab: payment and confirmation are handled by the game.
 public static class DarkCuisineWildServices {

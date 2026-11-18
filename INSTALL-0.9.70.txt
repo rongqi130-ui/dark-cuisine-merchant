@@ -1,0 +1,6 @@
+0.9.70 F9 developer-mode gate
+Backup: C:\Users\lenovo\Documents\Codex\2026-11-06\jie\work\installed-before-0970-20261116-160925
+Install: F:\SteamLibrary\steamapps\common\Probably Stolen\Mods\DarkCuisineMerchant
+DLL SHA256: CC77EBF95F0C3B5B65C99B88ABD25DCC843DB3A907868615BD06084068BA99C6
+Build and scan passed; 20 gate assertions + 5 production assembly contracts passed.
+0.9.69 gameplay accepted by user; new config UI/F9 key not game-tested.

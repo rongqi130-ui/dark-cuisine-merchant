@@ -1,0 +1,5 @@
+0.9.69 玩家直接藏匿
+备份 C:\Users\lenovo\Documents\Codex\2026-11-06\jie\work\installed-before-0969-20261116-003700
+安装 F:\SteamLibrary\steamapps\common\Probably Stolen\Mods\DarkCuisineMerchant
+DLL SHA256 6EE4868039122F09E91C3A01D1C2350A0BF895F716B439D140CCBD53C7BC8D8B
+932 项自动化与隔离断言通过，编译扫描通过；未启动游戏。

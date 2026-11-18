@@ -1,0 +1,15 @@
+黑暗料理商 0.9.58 安装核对
+日期：2026-11-15 02:49:44 +08:00
+原始版本：实际工作区及安装版 0.9.57
+新版本：0.9.58
+构建 DLL：C:\Users\lenovo\Documents\Codex\2026-11-06\jie\outputs\DarkCuisineMerchant\DarkCuisineMerchant.dll
+安装 DLL：F:\SteamLibrary\steamapps\common\Probably Stolen\Mods\DarkCuisineMerchant\DarkCuisineMerchant.dll
+SHA256：BFD1D50EB40744152E072FFAC0E0EDAC8C1EEB41AB826E3B9214439402B94CC5
+本次更新文件：37
+包内文件逐文件核对：133 个一致（本安装记录另行同内容复制）
+已安装包恢复备份：C:\Users\lenovo\Documents\Codex\2026-11-06\jie\work\installed-before-laboratory-20261115-024940\DarkCuisineMerchant
+开发前稳定源码及 DLL：C:\Users\lenovo\Documents\Codex\2026-11-06\jie\work\baseline-0.9.57-before-lab-20261115-020901\DarkCuisineMerchant
+自动化/隔离验证：628 项断言通过
+ModScanner：Refused=False，Methods=870，Capabilities 为空
+没有启动游戏或修改存档，游戏内显示、真实库存几何及存档往返由玩家验收。
+最终核对：含本记录共 134 个包内文件与安装目录一致；安装目录再次扫描 Refused=False、Methods=870、Capabilities 为空。

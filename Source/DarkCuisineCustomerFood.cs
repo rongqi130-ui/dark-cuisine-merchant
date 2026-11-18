@@ -1,4 +1,4 @@
-using HarmonyLib;
+﻿using HarmonyLib;
 using System;
 
 // Returning dependent guests ask for their specific mod meal; all other customers keep their existing preferences.

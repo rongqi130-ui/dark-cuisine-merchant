@@ -13,7 +13,7 @@ public static partial class DarkCuisineFoodCases {
  public static void Invalidate(){unchecked{Generation++;}singleSale=null;}
  [Serializable] public class Trade {public string id,item,buyer,name,caseId;public int uid,day,paid,units;public bool priceKnown,undercover,refunded,test;}
  [Serializable] public class Evidence {public string id,caseId,kind,source,tradeId,item,reason;public int day,points;public bool revoked,fact;}
- [Serializable] public class Case {public string id,kind,item,customer,tradeId,status=Pending,lastAction="";public int occurred,discovered,deadline=-1,start=-1,closed=-1,severity,repeats,settlementPaid,compensationPaid,debt,compensationAssigned,penaltyRound,handledRepeats,historyRepeats;public bool observationPending,observationDeferred,observationComplete;public bool remedy,refused,warning,legacy,test,searchPending,searchDeferred,searchComplete,appealed,provenanceShown,refundReturned;public List<string> trades=new List<string>(),customers=new List<string>(),violations=new List<string>(),sanctions=new List<string>();public List<Evidence> evidence=new List<Evidence>();}
+ [Serializable] public class Case {public string id,kind,item,customer,tradeId,status=Pending,lastAction="";public int occurred,discovered,deadline=-1,start=-1,closed=-1,pausedUntil=-1,severity,repeats,settlementPaid,compensationPaid,debt,compensationAssigned,penaltyRound,handledRepeats,historyRepeats;public bool observationPending,observationDeferred,observationComplete;public bool remedy,refused,warning,legacy,test,searchPending,searchDeferred,searchComplete,refundReturned,appealGoodwillUsed,appealPayUsed,appealFoodUsed,appealReportUsed,compensationHalved;public List<string> trades=new List<string>(),customers=new List<string>(),violations=new List<string>(),sanctions=new List<string>();public List<Evidence> evidence=new List<Evidence>();}
  [Serializable] public class Ticket {public string buyer,caseId,item;public int day;public bool fulfilled;}
  [Serializable] public class Purchase {public string id,item;public int day,units,paid;}
  [Serializable] public class State {internal string snapshot="";public int version=1,sequence;public string active="",lastPenalty="",log="";public List<Trade> trades=new List<Trade>();public List<Case> cases=new List<Case>();public List<Ticket> tickets=new List<Ticket>();public List<Purchase> purchases=new List<Purchase>();}
@@ -51,6 +51,7 @@ public static partial class DarkCuisineFoodCases {
  static void Log(State s,string line,bool test=false){string message=(test?"[测试] ":"")+line;s.log=(s.log??"")+"\n第 "+Today+" 天："+message;if(s.log.Length>12000)s.log=s.log.Substring(s.log.Length-12000);if(!test)DarkCuisineHistory.Add(message);}
  public static Case Find(State s,string id){return s.cases.Find(c=>c.id==id);}
  public static Trade FindTrade(State s,string id){return s.trades.Find(t=>t.id==id);}
+ public static bool Paused(Case c){return c!=null&&c.pausedUntil>Today;}
  public static bool Open(Case c){return c!=null&&c.closed<0;}
  static bool Related(string id){return DarkCuisineClassification.IsDark(id);}
  public static int Score(Case c){long n=0;if(c!=null)foreach(var e in c.evidence)if(!e.revoked)n+=Math.Max(0,e.points);return (int)Math.Min(100,n);}
@@ -115,13 +116,14 @@ public static partial class DarkCuisineFoodCases {
   long debt=0;Case search=null;foreach(var x in s.cases){debt+=Math.Max(0,x.debt);if(x.searchPending&&search==null)search=x;}Set("debt",(int)Math.Min(120,debt));Set("seizure_pending",search==null?0:1);if(search!=null){Put("seizure_item",search.item);Set("seizure_deferred",search.searchDeferred?1:0);}Save(s);
  }
  static void Close(State s,Case c,string status){c.status=status;c.closed=Today;c.remedy=false;if(s.active==c.id)s.active="";Log(s,"案件 "+c.id+" "+status+"。",c.test);}
- public static bool Due(){var s=Read();if(corrupted)return false;return s.cases.Exists(c=>Open(c)&&c.observationPending||c.searchPending||c.debt>0||Open(c)&&c.remedy&&Today>=c.deadline);}
- public static bool HasCandidate(){var s=Read();return !corrupted&&s.cases.Exists(Open);}
+ public static bool Due(){var s=Read();if(corrupted)return false;return s.cases.Exists(c=>!Paused(c)&&(Open(c)&&c.observationPending||c.searchPending||c.debt>0||Open(c)&&c.remedy&&Today>=c.deadline));}
+ public static bool HasCandidate(){var s=Read();return !corrupted&&s.cases.Exists(c=>Open(c)&&!Paused(c));}
  public static bool HasFormal(){var s=Read();return s.cases.Exists(c=>Open(c)&&(c.remedy||c.status==Investigating));}
- public static Case Current(State s){foreach(var x in s.cases)if(Open(x)&&x.observationPending)return x;foreach(var x in s.cases)if(x.searchPending)return x;foreach(var x in s.cases)if(Open(x)&&x.remedy&&Today>=x.deadline)return x;foreach(var x in s.cases)if(x.debt>0)return x;var c=Find(s,s.active);if(Open(c))return c;foreach(var x in s.cases)if(Open(x)&&x.remedy)return x;Case best=null;foreach(var x in s.cases)if(Open(x)&&(best==null||Score(x)>Score(best)))best=x;return best;}
+ public static Case Current(State s){foreach(var x in s.cases)if((Open(x)&&!Paused(x))&&x.observationPending)return x;foreach(var x in s.cases)if(x.searchPending&&!Paused(x))return x;foreach(var x in s.cases)if((Open(x)&&!Paused(x))&&x.remedy&&Today>=x.deadline)return x;foreach(var x in s.cases)if(x.debt>0&&!Paused(x))return x;var c=Find(s,s.active);if(Open(c)&&!Paused(c))return c;foreach(var x in s.cases)if((Open(x)&&!Paused(x))&&x.remedy)return x;Case best=null;foreach(var x in s.cases)if((Open(x)&&!Paused(x))&&(best==null||Score(x)>Score(best)))best=x;return best;}
  public static void WildClosed(){var s=Read();var c=Current(s);if(c!=null){c.remedy=false;Close(s,c,Settled);c.lastAction="王尔德处理调查；未付赔偿及检查单保留。";}Save(s);Project(s);}
  public static string Summary(){var s=Read();var c=Current(s);int count=s.cases.FindAll(Open).Count;string text="食品风险："+DarkCuisinePenalty.Risk+"\n正在核查案件："+count;
   if(c!=null)text+="\n"+c.id+" · "+c.kind+" · "+c.status+"\n料理："+DarkCuisineHistory.FoodName(c.item)+"；证据 "+Score(c)+" / 100"+(c.remedy?"；整改剩余 "+Math.Max(0,c.deadline-Today)+" 天":"")+(c.searchPending?"\n待执行食材检查单":"");
+  foreach(var paused in s.cases)if(Paused(paused)&&(Open(paused)||paused.searchPending||paused.debt>0))text+="\n"+paused.id+" · 调查暂缓至第 "+paused.pausedUntil+" 天";
   return text+"\n待付赔偿："+Get("debt")+" 信用点"+(string.IsNullOrEmpty(s.lastPenalty)?"":"\n最近处理："+s.lastPenalty)+(corrupted?"\n案件读取异常，已暂停处罚。":"");}
 }
 

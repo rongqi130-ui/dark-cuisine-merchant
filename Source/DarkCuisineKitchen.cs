@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
@@ -46,7 +46,7 @@ public static partial class DarkCuisineKitchen {
   if(DarkCuisineExperiments.Find(d.output)!=null)return "实验料理";
   if(d.category=="食材加工")return "食材加工";
   string id=d.output;
-  if(id.Contains("burger"))return "汉堡";if(id.Contains("soup_bread"))return "汤泡面包";
+  if(id.Contains("burger"))return "汉堡";if(id.Contains("bread"))return "汤泡面包";
   if(id.Contains("soup")||id.Contains("stew"))return "汤品";
   if(id.Contains("rice"))return "米饭";if(id.Contains("pasta"))return "面食";
   if(id.Contains("skewer")||id.Contains("baked_mushroom"))return "烤物";
@@ -56,7 +56,7 @@ public static partial class DarkCuisineKitchen {
  static List<Dish> Variants(){return dishes.FindAll(d=>Family(d)==family);}
  static void Apply(Dish d){selected=d;family=Family(d);remembered[family]=d;rememberedMethods[RecipeRoot(d.output)]=d.output;}
  static void ChooseFamily(string name){if(Busy())return;if(feedback!=null)feedback.ClearStamp();FamilyView previous;if(middleScroll!=null&&family!=null&&views.TryGetValue(family,out previous))previous.scroll=middleScroll.verticalNormalizedPosition;family=name;var options=Variants();if(options.Count==0)return;Dish last;if(remembered.TryGetValue(name,out last)){var found=options.Find(d=>d.output==last.output);Apply(found??options[0]);}else Apply(options[0]);Refresh();FamilyView view;if(middleScroll!=null&&views.TryGetValue(family,out view))middleScroll.verticalNormalizedPosition=view.scroll;}
- static string IngredientIcon(string id){if(id=="rat")return "morsel";if(id=="meat")return "morsel";if(id=="fruit")return "nutrifruit";if(id=="rat_soup")return "dark_cuisine_rat_soup";if(id.StartsWith("food_"))return "dc_"+id;return id.StartsWith("processed_")||id=="bottled_water"?id:"dc_ing_"+id;}
+ static string IngredientIcon(string id){if(id=="rotten_veg")return "dc_betray_prop_veg";if(id=="spice")return "dc_betray_prop_spice";if(id=="wood")return "dc_betray_prop_crate";if(id=="rat")return "morsel";if(id=="meat")return "morsel";if(id=="fruit")return "nutrifruit";if(id=="rat_soup")return "dark_cuisine_rat_soup";if(id.StartsWith("food_"))return "dc_"+id;return id.StartsWith("processed_")||id=="bottled_water"?id:"dc_ing_"+id;}
  static string Flavor(Dish d){if(d.process.Contains("煮")&&d.output.Contains("burger"))return "面包喝饱了汤，汉堡有了新的命运。";if(d.category=="快乐料理")return "客人惦记的，也许不只是味道。";if(d.category=="黑暗料理")return "香味很诚实，配方就不一定了。";if(d.process.Contains("切"))return "刀工到位，下一道菜就有着落。";return "认真做一份，今晚的招牌从这里开始。";}
  static void Add(string n,string o,string p,string c,params string[] ingredients){dishes.Add(new Dish{name=n,output=o,process=p,description="",category=c,ingredients=ingredients});}
  static void Catalog(){

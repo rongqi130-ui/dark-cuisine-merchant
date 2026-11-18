@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -46,7 +46,7 @@ public static class DarkCuisineEventDebug {
   if(group==1){
    DarkCuisineFoodCases.DrawTests();
   }
-  if(group==2){GUILayout.Label("点击即投递对应纸条；台面满时不会虚报成功。重复点击会新增一张测试纸条，不发奖励、不重置正式剧情进度。");for(int i=0;i<NoteIds.Length;i++)if(GUILayout.Button("投递："+NoteNames[i])){string msg;DeliverNote(NoteIds[i],out msg);Log(msg);}}
+  if(group==2){GUILayout.Label("点击即投递对应纸条；台面满时不会虚报成功。重复点击会新增一张测试纸条，不发奖励、不重置正式剧情进度。");for(int i=0;i<NoteIds.Length;i++)if(GUILayout.Button("投递："+NoteNames[i])){string msg;DeliverNote(NoteIds[i],out msg);Log(msg);}GUILayout.Space(6);GUILayout.Label("模拟举报成功：排队一次商贩报复。下次夜间结算写场景文字，次日醒来投递对应纸条与报复道具，并安排商贩上门。");if(GUILayout.Button("模拟报复（纸条+道具+上门）")){DarkCuisineStoryEvents.QueueBetrayal();DarkCuisineBetrayalVisits.QueueNext();Log("已排队一次报复：夜间写场景文字，醒来投递纸条与报复道具，并安排对应商贩上门。");}}
   if(messages.Count>0){GUILayout.Space(8);GUILayout.Label("最近测试结果（本次会话，最多 8 条）");for(int i=messages.Count-1;i>=0;i--)GUILayout.Label(messages[i]);}
  }
 }

@@ -1,6 +1,16 @@
-**/bin/
-**/obj/
-**/*.exe
-**/0Harmony.dll
-INSTALL-*.txt
+# 编译产物
+*.dll
+*.pdb
+*.exe
 
+# .NET 构建输出
+[Bb]in/
+[Oo]bj/
+
+# 临时构建文件
+*.rsp
+
+# IDE
+.vs/
+.idea/
+*.user
