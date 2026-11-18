@@ -1,0 +1,5 @@
+0.9.64 F9 调查操控
+备份 C:\Users\lenovo\Documents\Codex\2026-11-06\jie\work\installed-before-0964-20261115-234545
+安装 F:\SteamLibrary\steamapps\common\Probably Stolen\Mods\DarkCuisineMerchant
+DLL SHA256 EC05D68EA869788F8E5856616BCEC8D03CDA7CFB9B5AD7E9A3FE1936755ACD4B
+908 项自动化与隔离断言通过，编译与扫描通过；未启动游戏。

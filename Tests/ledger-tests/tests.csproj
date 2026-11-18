@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>disable</Nullable></PropertyGroup><ItemGroup><Compile Include="../../Source/DarkCuisineLedger.cs" Link="UnderTest.cs" /><Compile Include="../../Source/DarkCuisineTransaction.cs" Link="Transaction.cs" /><Compile Include="../../Source/DarkCuisineSupplyDiscount.cs" /></ItemGroup></Project>
+

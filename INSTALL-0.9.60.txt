@@ -1,0 +1,7 @@
+0.9.60 安装记录
+基线：0.9.59
+备份：C:\Users\lenovo\Documents\Codex\2026-11-06\jie\work\installed-before-0960-20261115-210249
+构建：C:\Users\lenovo\Documents\Codex\2026-11-06\jie\outputs\DarkCuisineMerchant
+安装：F:\SteamLibrary\steamapps\common\Probably Stolen\Mods\DarkCuisineMerchant
+DLL SHA256：4D8215E969DAB01E278B2AF19B009FCEA97255329F5D29B494A9E07BB370EC36
+自动化与隔离检查：805 项通过；未进行游戏内验证；未修改玩家存档。

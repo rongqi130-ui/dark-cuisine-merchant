@@ -1,0 +1,5 @@
+0.9.63 食品调查员更名
+备份 C:\Users\lenovo\Documents\Codex\2026-11-06\jie\work\installed-before-0963-20261115-224732
+安装 F:\SteamLibrary\steamapps\common\Probably Stolen\Mods\DarkCuisineMerchant
+DLL SHA256 FBF58D61996297A64580BCA4E39C85CD4DD8397DA88DD8B4697AC0D32BC74BC8
+编译与安全扫描通过；未启动游戏。
