@@ -394,13 +394,27 @@ public static class DarkCuisineMarket {
  internal static UnityEngine.GameObject Stage;
  internal static UnityEngine.Vector3 OriginalStageScale;
  public static void Register(){
-  ModHook.OnNewGameStarted+=OnNewGame;ModHook.OnGameLoadedNormal+=TryDeliverOpeningStation;ModHook.OnWakingUpLate+=TryDeliverOpeningStation;
+  ModHook.OnNewGameStarted+=OnNewGame;ModHook.OnGameLoadedNormal+=TryDeliverOpeningStation;ModHook.OnGameLoadedNormal+=OnLoadLegacyGrant;ModHook.OnWakingUpLate+=TryDeliverOpeningStation;
   var location=ModHelper.AddAfterhourLocation(ModId,"dark_cuisine_market",()=>"料理供货商",null,OnLeave,Build,"dark.cuisine.merchant:dc_supplier_scene_v3","dark.cuisine.merchant:dc_supplier_scene_v3",null,()=>true,()=>true);
   Location=location;if(location!=null){location.usesAfterhourBag=false;location.showsStoreCounters=true;}
  }
- public static void Unregister(){OnLeave();Location=null;ModHook.OnNewGameStarted-=OnNewGame;ModHook.OnGameLoadedNormal-=TryDeliverOpeningStation;ModHook.OnWakingUpLate-=TryDeliverOpeningStation;}
+ public static void Unregister(){OnLeave();Location=null;ModHook.OnNewGameStarted-=OnNewGame;ModHook.OnGameLoadedNormal-=TryDeliverOpeningStation;ModHook.OnGameLoadedNormal-=OnLoadLegacyGrant;ModHook.OnWakingUpLate-=TryDeliverOpeningStation;}
  static void OnLeave(){DarkCuisineLedger.Clear();if(Stage!=null)Stage.transform.localScale=OriginalStageScale;Stage=null;Window=null;Returning=false;}
- static void OnNewGame(string scenario){if(ModHelper.GetModDataInt(ModId,"opening_station_delivered",0)==1)return;ModHelper.SetModDataInt(ModId,"opening_station_pending",1);TryDeliverOpeningStation();if(ModHelper.GetModDataInt(ModId,"opening_station_pending",0)==1&&ModHelper.GetModDataInt(ModId,"opening_station_notified",0)==0){try{var store=PlayerStore.Instance;if(store!=null){store.AddNightLog("开局料理工作台暂未放入库存；腾出空间后可自动补发，也可在料理供货商领取。","9c3738");ModHelper.SetModDataInt(ModId,"opening_station_notified",1);}}catch(System.Exception e){Debug.LogWarning("DarkCuisine opening notice: "+e.Message);}}}
+ static void OnNewGame(string scenario){ModHelper.SetModDataInt(ModId,"opening_scenario",1);if(ModHelper.GetModDataInt(ModId,"opening_station_delivered",0)==1)return;ModHelper.SetModDataInt(ModId,"opening_station_pending",1);TryDeliverOpeningStation();if(ModHelper.GetModDataInt(ModId,"opening_station_pending",0)==1&&ModHelper.GetModDataInt(ModId,"opening_station_notified",0)==0){try{var store=PlayerStore.Instance;if(store!=null){store.AddNightLog("开局料理工作台暂未放入库存；腾出空间后可自动补发，也可在料理供货商领取。","9c3738");ModHelper.SetModDataInt(ModId,"opening_station_notified",1);}}catch(System.Exception e){Debug.LogWarning("DarkCuisine opening notice: "+e.Message);}}}
+ // Grant the starter kit only to vanilla saves loading this mod for the first time.
+ // All markers below live under this mod's "dark.cuisine.merchant" namespace, so the
+ // check never reads or affects other installed mods. New games (opening_scenario)
+ // and saves already initialized by an earlier version of this mod (food_cases_migrated)
+ // are left untouched.
+ static void OnLoadLegacyGrant(){
+  if(ModHelper.GetModDataInt(ModId,"opening_scenario",0)==1)return;
+  if(ModHelper.GetModDataInt(ModId,"legacy_kit_granted",0)==1)return;
+  if(ModHelper.GetModDataInt(ModId,"food_cases_migrated",0)==1)return;
+  ModHelper.SetModDataInt(ModId,"legacy_kit_granted",1);
+  if(ModHelper.GetModDataInt(ModId,"opening_station_delivered",0)!=1)ModHelper.SetModDataInt(ModId,"opening_station_pending",1);
+  TryDeliverOpeningStation();
+  GrantStarter();
+ }
  static void TryDeliverOpeningStation(){
   if(ModHelper.GetModDataInt(ModId,"opening_station_pending",0)!=1||ModHelper.GetModDataInt(ModId,"opening_station_delivered",0)==1)return;
   GameItem item=null;try{var entry=EmporiumEntry.Instance;if(entry==null||entry.invElement==null)return;item=ItemSpawner.Spawn("dc_kitchen_station");if(item==null)return;ModHelper.SetItemOwnerShip(item,true);
