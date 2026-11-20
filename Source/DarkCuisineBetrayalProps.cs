@@ -38,24 +38,19 @@ public static class DarkCuisineBetrayalProps {
  // StoryEvents queues one prop per successful report; delivery retries like counter letters.
  // Returns true only when the prop actually sits inside the shop inventory.
  public static bool TryDeliver(int index){
-  var entry=EmporiumEntry.Instance;
-  if(entry==null||entry.invElement==null)return false;
+  var entry=EmporiumEntry.Instance;if(entry==null||entry.invElement==null)return false;
   if(index<0||index>=Props.Length)index=0;
-  GameItem item=null;bool placed=false;
+  var tx=new DarkCuisineTransaction();bool committed=false;
   try{
-   item=ItemSpawner.Spawn(Props[index].id);
-   if(item==null)return false;
-   ModHelper.SetItemOwnerShip(item,true);
-   if(!GraphUtils.CanAccept(entry.invElement,item))return false;
-   if(GraphUtils.TryAcceptAll(entry.invElement,item,-1)!=0){if(item.parentInventory==null)item.Destroy();return false;}
-   placed=true;
-   DarkCuisineHistory.Add("报复的痕迹留在了店里："+Props[index].name+"。可当垃圾清理，也可作黑暗料理食材。");
+   var item=ItemSpawner.Spawn(Props[index].id);if(item==null)return false;
+   tx.Own(item);ModHelper.SetItemOwnerShip(item,true);
+   if(!tx.Insert(entry.invElement,item))return false;
+   tx.Commit();committed=true;
+   try{DarkCuisineHistory.Add("报复的痕迹留在了店里："+Props[index].name+"。可当垃圾清理，也可作黑暗料理食材。");}
+   catch(Exception e){Debug.LogWarning("[DarkCuisine] Delivered prop log: "+e.Message);}
    return true;
-  }catch(Exception e){
-   Debug.LogWarning("[DarkCuisine] Betrayal prop: "+e.Message);
-   try{if(item!=null&&!placed&&item.parentInventory==null)item.Destroy();}catch(Exception){}
-   return false;
-  }
+  }catch(Exception e){Debug.LogWarning("[DarkCuisine] Betrayal prop: "+e.Message);return committed;}
+  finally{if(!committed&&!tx.Rollback())Debug.LogWarning("[DarkCuisine] Prop rollback conflict; inspect inventory before retry.");}
  }
  // F9 developer grant: drop one prop into the shop inventory without the report flow.
  public static bool GrantTest(int index,out string message){

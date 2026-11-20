@@ -1,5 +1,6 @@
 # 编译产物
 *.dll
+!/DarkCuisineMerchant.dll
 *.pdb
 *.exe
 
@@ -14,3 +15,10 @@
 .vs/
 .idea/
 *.user
+
+**/bin/
+**/obj/
+Tests/**/*.exe
+Tests/**/*.dll
+Validation/**/*.exe
+Validation/**/*.dll

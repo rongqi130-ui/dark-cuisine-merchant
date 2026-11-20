@@ -33,6 +33,6 @@ tests = root / 'Tests/scoped-transaction-tests'
 (tests / 'GiftUnderTest.cs').write_text('using System;using System.Collections.Generic;using UnityEngine;\n// Generated verbatim from production by Tools/verify-repairs.py.\npublic static partial class DarkCuisineKitchen {\n' + production[start:end] + '}\n', encoding='utf-8')
 framework = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319'
 exe = logs / 'GiftTransactionTests.exe'
-run('gift-build', compiler + ['/target:exe', '/out:' + str(exe)] + ['/reference:' + str(framework / x) for x in ['mscorlib.dll', 'System.dll', 'System.Core.dll']] + ['/reference:' + str(managed / '0Harmony.dll'), root / 'Source/DarkCuisineTransaction.cs'] + list(tests.glob('*.cs')))
+run('gift-build', compiler + ['/target:exe', '/out:' + str(exe)] + ['/reference:' + str(framework / x) for x in ['mscorlib.dll', 'System.dll', 'System.Core.dll']] + ['/reference:' + str(managed / '0Harmony.dll'), root / 'Source/DarkCuisineTransaction.cs', root / 'Source/DarkCuisineBetrayalProps.cs'] + list(tests.glob('*.cs')))
 shutil.copy2(managed / '0Harmony.dll', logs / '0Harmony.dll')
 run('gift-transactions', [exe])

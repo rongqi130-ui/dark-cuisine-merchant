@@ -3,6 +3,7 @@ namespace UnityEngine{public static class Debug{public static void LogWarning(ob
 public class GameInventory{public bool Expel(GameItem i){items.Remove(i);i.parentInventory=null;return true;}public SlotMarker TryInventorySlot(GameItem i,GridShape shape,object other)=>new(){item=i,inventory=this};public List<GameItem> items=new();public void Put(GameItem x){x.parentInventory=this;items.Add(x);}}
 public class GridShape{public GridShape Clone()=>new();}public class GameGridInventory:GameInventory{}
 public class GameItem{
+ public long unitValue;public string shortDescription;public bool useSpriteFromMod;public GameItem SetName(string s)=>this;public GameItem SetSpriteAndShape(string a,string b)=>this;public void SetSprite(string a,string b){}
  public GridShape modifiedShape=new();int count=1;public string identifier;public GameInventory parentInventory;public bool dead;public Action<GameItem> onValidate;
  public int unitCount{[MethodImpl(MethodImplOptions.NoInlining)]get=>count;[MethodImpl(MethodImplOptions.NoInlining)]set{count=value;}}
  public bool pinned,locked,owned=true; public int MaxNumRemove()=>locked?0:unitCount;
@@ -15,14 +16,15 @@ public class SlotMarker{public GameItem item;public GameInventory inventory;publ
 }
 public static class GraphUtils{
  public static Action<GameGridInventory,GameItem> before;public static GameItem mergeTarget;public static bool fail,throwAfter;
- public static bool CanAccept(GameGridInventory inv,GameItem p)=>true;
+ public static bool canAccept=true;public static bool CanAccept(GameGridInventory inv,GameItem p)=>canAccept;
  public static int TryAcceptAll(GameGridInventory inv,GameItem p,int n){before?.Invoke(inv,p);if(fail)return 1;if(mergeTarget!=null)SlotMarker.StackItemUnchecked(p,mergeTarget,p.unitCount);else inv.Put(p);if(throwAfter)throw new Exception("injected placement failure");return 0;}
 }
 partial class Program{
  static void Check(bool c,string s){if(!c)throw new Exception(s);Console.WriteLine("PASS "+s);}
  static GameItemElement Item(GameGridInventory inv,string id,int n=1){var x=new GameItemElement{identifier=id,unitCount=n};inv.Put(x);return x;}
- static void Reset(){GraphUtils.before=null;GraphUtils.mergeTarget=null;GraphUtils.fail=false;GraphUtils.throwAfter=false;}
+ static void Reset(){GraphUtils.canAccept=true;GraphUtils.before=null;GraphUtils.mergeTarget=null;GraphUtils.fail=false;GraphUtils.throwAfter=false;}
  static void Main(){new Harmony("dark.cuisine.audit.tests").PatchAll(typeof(DarkCuisineTransaction).Assembly);
+ PropTests();
  GiftTests();
  Reset();var inv=new GameGridInventory();var p=new GameItemElement();var tx=new DarkCuisineTransaction();tx.Own(p);GameItem gift=null;GraphUtils.before=(i,x)=>gift=Item(i,"gift");GraphUtils.fail=true;Check(!tx.Insert(inv,p)&&tx.Rollback()&&inv.items.Contains(gift),"placement failure keeps callback gift");
  Reset();inv=new();var target=Item(inv,"rice",4);tx=new();p=new();tx.Own(p);GraphUtils.mergeTarget=target;target.onValidate=x=>{x.unitCount+=5;Item(inv,"gift");};GraphUtils.throwAfter=true;try{tx.Insert(inv,p);}catch{}target.onValidate=null;Check(tx.Rollback()&&target.unitCount==9&&inv.items.Exists(x=>x.identifier=="gift"),"stack rollback subtracts own unit and preserves callback additions");

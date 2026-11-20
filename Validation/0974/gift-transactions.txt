@@ -1,0 +1,49 @@
+PASS full inventory keeps prop pending 0
+PASS full inventory keeps prop pending 1
+PASS full inventory keeps prop pending 2
+PASS full inventory keeps prop pending 3
+PASS full inventory keeps prop pending 4
+PASS full inventory keeps prop pending 5
+PASS full inventory keeps prop pending 6
+PASS full inventory keeps prop pending 7
+PASS full inventory keeps prop pending 8
+PASS full inventory keeps prop pending 9
+PASS all ten failed prop previews destroyed
+[DarkCuisine] Delivered prop log: injected prop log failure
+PASS log failure after committed prop cannot trigger duplicate retry
+[DarkCuisine] Betrayal prop: injected placement failure
+PASS prop insertion callback failure rolls back inserted item
+PASS successful retry delivers one prop
+PASS gift removes exactly three from one stack
+PASS gift consumes split stacks and removes empty objects
+PASS insufficient gift leaves stock unchanged
+PASS gift eligibility excludes protected and foreign stock
+[DarkCuisine] Scoped rollback quantity: injected gift callback failure
+[DarkCuisine] Gift transaction: System.Exception: injected gift callback failure
+   在 Program.<>c.<GiftTests>b__0_0(GameItem x)
+   在 GameItem.SetAmount(Int32 n)
+   在 DarkCuisineTransaction.Consume(GameItem item, Int32 amount)
+   在 DarkCuisineKitchen.TryGiftHappy(String& message)
+PASS gift callback exception restores all own debits
+[DarkCuisine] Gift transaction: System.InvalidOperationException: gift protection or save changed
+   在 DarkCuisineKitchen.TryGiftHappy(String& message)
+PASS gift rechecks protection after callback
+[DarkCuisine] Gift transaction: System.InvalidOperationException: save changed during gift
+   在 DarkCuisineKitchen.TryGiftHappy(String& message)
+PASS save change before gift commit restores units
+[DarkCuisine] Scoped rollback quantity: callback failure
+[DarkCuisine] Gift transaction: System.Exception: callback failure
+   在 Program.<>c.<GiftTests>b__0_4(GameItem x)
+   在 GameItem.SetAmount(Int32 n)
+   在 DarkCuisineTransaction.Consume(GameItem item, Int32 amount)
+   在 DarkCuisineKitchen.TryGiftHappy(String& message)
+PASS gift rollback preserves unrelated callback additions
+PASS placement failure keeps callback gift
+PASS stack rollback subtracts own unit and preserves callback additions
+PASS output placed
+PASS ingredient rollback adds own debits without erasing callback changes
+PASS new output placed
+PASS new output merged with external units keeps external units
+PASS batch outputs forming new stack fully undo
+PASS committed operation cannot be rolled back
+PASS moved target reports conflict instead of touching unrelated inventories
