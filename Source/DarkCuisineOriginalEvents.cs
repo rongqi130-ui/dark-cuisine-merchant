@@ -110,6 +110,8 @@ public static class DarkCuisineOriginalEvents {
  }
  public static void Deliver(){
   if(!registered)return;
+  // Same early-out as DarkCuisineStoryEvents: avoid touching PlayerStore before a shop save exists.
+  if(!PlayerStore.HasInstance)return;
   try{DarkCuisineStoryEvents.Deliver(Thanks,"original_event_thanks_pending");DarkCuisineStoryEvents.Deliver(Get("question_happy")==1?HappyQuestion:Question,"original_event_question_pending");}
   catch(Exception e){Debug.LogWarning("[DarkCuisine] Original buyer letters: "+e);}
  }

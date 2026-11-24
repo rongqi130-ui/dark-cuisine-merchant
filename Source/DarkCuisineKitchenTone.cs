@@ -21,6 +21,11 @@ public class DarkCuisineKitchenTone:MonoBehaviour {
  public static void Frame(CustomUIWindow window){
   if(window==null)return;if(window.root!=null){var image=window.root.GetComponent<Image>();if(image!=null)image.color=new Color(.16f,.14f,.21f,1);}
   var frame=window.frame;if(frame==null)return;
+  // Free drag: the workbench may be dragged partially (or fully) off-screen.
+  // The native UIDragHandler clamps to keep 75% visible; disable that clamp so
+  // the player's drag is never pulled back. Size scaling is handled separately.
+  if(frame.dragHandle!=null)frame.dragHandle.ignoreClamp=true;
+  else{var rootDrag=window.root==null?null:window.root.GetComponent<UIDragHandler>();if(rootDrag!=null)rootDrag.ignoreClamp=true;}
   if(frame.titleText!=null){frame.titleText.color=Cream;var parent=frame.titleText.transform.parent;var rect=parent as RectTransform;var image=parent==null?null:parent.GetComponent<Image>();if(image!=null&&parent.gameObject!=window.root&&rect!=null&&rect.rect.height>0&&rect.rect.height<=100){image.color=Mint;frame.titleText.color=new Color(.16f,.14f,.21f,1);}}
   if(frame.closeButton!=null){var r=frame.closeButton.GetComponent<RectTransform>();if(r!=null)r.sizeDelta=new Vector2(32,32);var layout=frame.closeButton.GetComponent<LayoutElement>();if(layout!=null){layout.minWidth=layout.preferredWidth=32;layout.minHeight=layout.preferredHeight=32;}}
  }

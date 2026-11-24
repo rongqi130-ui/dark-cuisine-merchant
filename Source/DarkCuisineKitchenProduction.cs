@@ -37,9 +37,9 @@ public static partial class DarkCuisineKitchen {
   foreach(var t in taken)if(t.item.unitCount<=0)try{t.item.Destroy();}catch(Exception e){Debug.LogWarning("[DarkCuisine] Ingredient cleanup: "+e.Message);}
   message="制作完成";return true;
  }
- internal static void CloseForLaboratory(){if(Busy())return;if(window!=null&&window.IsAlive)window.Close();window=null;}
+ internal static void CloseForLaboratory(){if(Busy())return;if(window!=null&&window.IsAlive&&window.Rect!=null)workbenchPosition=window.Rect.anchoredPosition;if(window!=null&&window.IsAlive)window.Close();window=null;}
  internal static bool IsProducing {get{return crafting||Busy();}}
  internal static void ResearchChanged(){if(window==null||!window.IsAlive||Busy())return;string id=selected==null?null:selected.output;Catalog();var next=dishes.Find(d=>d.output==id);Apply(next??dishes[0]);Build();}
  internal static void CloseForSaveChange(){if(feedback!=null)feedback.Cancel();if(window!=null&&window.IsAlive)window.Close();window=null;station=null;refreshMaterials=null;}
- public static bool OpenProduction(GameItem table,string output){if(!Open(table))return false;var dish=dishes.Find(d=>d.output==output);if(dish==null)return false;ChooseFamily(Family(dish));Select(dish);return true;}
+ public static bool OpenProduction(GameItem table,string output){if(!Open(table,true))return false;var dish=dishes.Find(d=>d.output==output);if(dish==null)return false;ChooseFamily(Family(dish));Select(dish);return true;}
 }

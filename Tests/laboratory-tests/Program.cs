@@ -12,14 +12,14 @@ partial class Program {
  static E.Result Run(E.Definition d,E.Force f=E.Force.Success,string token=null){var k=Keys(d);return E.Run(k.Item1,k.Item2,d.method,token??E.NewRequest(),true,f,E.Generation);}
  static int Count(string id)=>EmporiumEntry.Instance.invElement.childItems.Where(i=>i.identifier==id).Sum(i=>i.unitCount);
  static void Setup(){var dir=new ModItemDirectory();DarkCuisineRecipes.Register(dir);E.RegisterItems(dir);ItemSpawner.factories[DarkCuisineRat.MorselId]=()=>DarkCuisineRat.Create(dir,true);E.Register();}
- static void Main(){Setup();Definitions();Flows();Safety();Saves();Production();UIAndF9();FoodGrants(); NativeMeat();Console.WriteLine("PASS laboratory source-linked isolation: "+checks+" assertions");}
+ static void Main(){Setup();Definitions();Flows();Safety();Saves();Production();UIAndF9();WorkbenchPosition();FoodGrants(); NativeMeat();Console.WriteLine("PASS laboratory source-linked isolation: "+checks+" assertions");}
  static void Definitions(){Reset();Check(E.Definitions.Length==10,"ten definitions");Check(E.Definitions.Select(x=>x.item).Distinct().Count()==10&&E.Definitions.All(x=>x.item.StartsWith("dc_lab_food_")),"stable non-conflicting item IDs");Check(E.Mains.Length==8&&E.Auxiliaries.Length==5&&E.Methods.Length==3,"finite slots");Check(DarkCuisineRecipes.recipes.Length==30&&Dishes().Count==36,"original 33 cards /36 outputs retained");var roots=Dishes().Cast<object>().Select(x=>DarkCuisineKitchen.RecipeRoot(Field(x,"output"))).Distinct().Count();Check(roots==33,"33 original recipe cards");
  foreach(var d in E.Definitions){var k=Keys(d);Check(E.Combination(k.Item1,k.Item2,d.method)==d,"exact stable combination "+d.id);var p=ItemSpawner.Spawn(d.item);Check(p.type=="FOOD"&&p.unitValue==d.value&&p.name==d.name,"food registration/name/value "+d.id);Check(!p.useSpriteFromMod&&!string.IsNullOrEmpty(p.spritePath),"native artwork fallback "+d.id);Check(DarkCuisinePricing.BaseValue(d.item)==d.value,"price registry "+d.id);Check(DarkCuisineClassification.IsHappy(d.item)==d.dependency,"explicit dependency "+d.id);Check(!E.Book(d).Contains(d.name)&&!E.Book(d).Contains("材料："),"hidden encyclopedia "+d.id);}
  Check(E.Definitions.Count(x=>x.dependency)==2,"only two happy experiments");foreach(string id in new[]{"happy_drink","happy_jelly","happy_pudding","soaked_pudding"})Check(DarkCuisineClassification.IsHappy("dc_food_"+id),"legacy happy rule "+id);
- var loaded=new LoadedMod();loaded.Sprites[E.Definitions[0].icon]=new();ModLoader.Mods.Add(loaded);Check(ItemSpawner.Spawn(E.Definitions[0].item).useSpriteFromMod,"loaded existing bitmap reused");ModLoader.Mods.Clear();Check(ItemSpawner.Spawn(E.FailedItem).type=="FOOD"&&DarkCuisinePricing.BaseValue(E.FailedItem)==1,"failed sample registered low value");}
+ var loaded=new LoadedMod();loaded.Sprites[E.Definitions[0].icon]=new();ModLoader.Mods.Add(loaded);Check(ItemSpawner.Spawn(E.Definitions[0].item).useSpriteFromMod,"loaded existing bitmap reused");ModLoader.Mods.Clear();var failed=ItemSpawner.Spawn(E.FailedItem);Check(failed.type=="FOOD"&&failed.unitValue==8&&DarkCuisinePricing.BaseValue(E.FailedItem)==8&&failed.name=="不可名状的料理","failed sample renamed and valued at 8");}
  static void Flows(){foreach(var d in E.Definitions){Reset();Costs(d);string token=E.NewRequest();var r=Run(d,token:token);Check(r.success&&r.newDiscovery&&Count(d.item)==1,"one success product "+d.id);Check(E.Unlocked(d.recipe)&&E.Unlocked(d.item),"one stable production unlock "+d.id);foreach(string key in d.needs)Check(DarkCuisineKitchen.MaterialCount(key)==0,"real consumption "+d.id+key);Check(E.Read().entries[0].successes==1&&E.Read().entries[0].discovered==4,"success stats date");Check(E.Book(d).Contains(d.name)&&E.Book(d).Contains("材料：")&&E.Book(d).Contains(E.Process(d.method)),"discovered details");Check(Run(d,token:token).duplicate&&Count(d.item)==1,"duplicate blocked");}
- Reset();var def=E.Definitions[0];Costs(def,4);for(int i=0;i<3;i++){var r=Run(def,E.Force.None);Check(!r.success&&!r.technical&&Count(E.FailedItem)==i+1,"ordinary failure sample "+i);Check(E.Read().entries[0].streak==i+1,"independent streak "+i);}Check(E.Book(def).Contains(def.hint)&&!E.Book(def).Contains(def.name),"failure hint without reveal");var fourth=Run(def,E.Force.None);Check(fourth.success&&E.Read().entries[0].streak==0,"fourth guarantee");
- Reset();Costs(E.Definitions[0]);Costs(E.Definitions[1]);Run(E.Definitions[0],E.Force.Failure);Run(E.Definitions[1],E.Force.Failure);Check(E.Read().entries.Count==2&&E.Read().entries.All(x=>x.streak==1),"per-recipe independent streak");
+ Reset();var def=E.Definitions[0];Costs(def);var ordinary=Run(def,E.Force.None);Check(ordinary.success&&ordinary.newDiscovery&&Count(def.item)==1,"valid recipe succeeds on first ordinary attempt");Check(E.Read().entries[0].streak==0&&E.Read().entries[0].failures==0,"no failure or streak for valid recipe");Check(E.Book(def).Contains(def.name)&&E.Book(def).Contains("材料："),"valid recipe reveals details");
+ Reset();Costs(def);var forcedFail=Run(def,E.Force.Failure);Check(!forcedFail.success&&!forcedFail.technical&&Count(E.FailedItem)==1,"F9 forced failure still fails valid recipe");Check(E.Read().entries[0].failures==1,"forced failure still recorded for compatibility");
  Reset();Stock("patty");Stock("sauce");string t=E.NewRequest();var invalid=E.Run("patty","sauce","soak",t,false);Check(invalid.technical&&DarkCuisineKitchen.MaterialCount("patty")==1&&E.Read().sequence==0,"undefined combo requires confirmation");invalid=E.Run("patty","sauce","soak",t,true,E.Force.Success);Check(!invalid.success&&!invalid.technical&&Count(E.FailedItem)==1&&!E.Read().entries.Any(),"undefined even forced success only failed sample");Check(invalid.message.Contains("无法稳定融合"),"clear undefined result");
  Reset();Costs(def,40);string original=E.NewRequest();Run(def,E.Force.Failure,original);for(int i=1;i<40;i++)Run(def,E.Force.Failure);Check(E.Read().recent.Count==32&&E.Read().diagnostics.Count==16&&E.Read().combinations.Count==1,"bounded deduplicated logs");Check(Run(def,token:original).duplicate&&Count(E.FailedItem)==40,"old nonce protected after history pruning");ModHook.OnHandlingNightlyServicesLate();ModHook.OnHandlingNightlyServicesLate();Check(PlayerStore.Instance.logs.Count==1&&PlayerStore.Instance.logs[0].Contains("40 次")&&DarkCuisineHistory.logs.Count==1,"one aggregated daily report");}
  static void Safety(){var d=E.Definitions[0];Reset();Check(Run(d).technical&&E.Read().entries.Count==0,"missing inputs no stats");Reset();Costs(d);var rat=EmporiumEntry.Instance.invElement.childItems.First(i=>DarkCuisineRat.IsRat(i));rat.pinned=true;Check(Run(d).technical&&rat.unitCount==1,"favorite protected");rat.pinned=false;rat.owned=false;Check(Run(d).technical&&rat.unitCount==1,"nonowned protected");
@@ -38,8 +38,64 @@ foreach(var d in E.Definitions){Reset();Check(!Dishes().Cast<object>().Any(x=>Fi
  var plan=Call("Plan",dish,7);Check(plan!=null&&Call("Plan",dish,8)==null,"max materials calculation "+d.id);}
  Reset();var legacy=Dishes().Cast<object>().ToArray();foreach(var dish in legacy){EmporiumEntry.Instance.invElement.childItems.Clear();var needs=(string[])dish.GetType().GetField("ingredients").GetValue(dish);foreach(string key in needs){if(key=="meat"){var p=ItemSpawner.Spawn("morsel");EmporiumEntry.Instance.invElement.Put(p);}else if(key=="rat_soup")EmporiumEntry.Instance.invElement.Put(ItemSpawner.Spawn("dark_cuisine_rat_soup"));else if(key.StartsWith("food_"))EmporiumEntry.Instance.invElement.Put(ItemSpawner.Spawn("dc_"+key));else Stock(key);}string msg;Check(DarkCuisineKitchen.TryProduce(Field(dish,"output"),needs,1,out msg),"original output craft "+Field(dish,"output"));}
  }
- static void UIAndF9(){Reset();var station=Stock("station");station.identifier="dc_kitchen_station";Check(DarkCuisineKitchen.Open(station),"regular workbench opens");Check(CustomUIManager.last.actions.ContainsKey("常规制作")&&CustomUIManager.last.actions.ContainsKey("料理研发")&&CustomUIManager.last.actions.ContainsKey("研发图鉴"),"three real workbench entries");CustomUIManager.last.actions["料理研发"]();var builder=CustomUIManager.last;Check(builder.actions.ContainsKey("开始实验")&&builder.actions.ContainsKey("研发图鉴"),"real lab UI builders");Costs(E.Definitions[0]);builder.actions["开始实验"]();Check(E.Read().sequence==0,"first unknown click only confirms");builder.actions["开始实验"]();Check(E.Read().sequence==1&&Count(E.FailedItem)==1,"confirmed UI runs one group");builder.actions["开始实验"]();Check(E.Read().sequence==1,"destroyed UI callbacks cannot resubmit");
- Reset();UnityEngine.GUILayout.press="获取所选配方合法材料一组";E.DrawTests();Check(E.Definitions[0].needs.All(k=>DarkCuisineKitchen.MaterialCount(k)==1),"F9 grant via shared inventory transaction with filled water");UnityEngine.GUILayout.press="强制本次研发成功（真实扣料与产出）";E.DrawTests();Check(E.Read().recent[0].forced&&Count(E.Definitions[0].item)==1&&E.Unlocked(E.Definitions[0].id),"F9 actual business force labeled");UnityEngine.GUILayout.press="重复上次请求，检测是否重复发放";E.DrawTests();Check(Count(E.Definitions[0].item)==1,"F9 real duplicate detection");}
+ static void UIAndF9(){Reset();var station=Stock("station");station.identifier="dc_kitchen_station";Check(DarkCuisineKitchen.Open(station),"regular workbench opens");Check(CustomUIManager.last.actions.ContainsKey("常规制作")&&CustomUIManager.last.actions.ContainsKey("料理研发")&&CustomUIManager.last.actions.ContainsKey("研发图鉴"),"three real workbench entries");CustomUIManager.last.actions["料理研发"]();var builder=CustomUIManager.last;Check(builder.actions.ContainsKey("开始实验")&&builder.actions.ContainsKey("研发图鉴"),"real lab UI builders");Costs(E.Definitions[0]);builder.actions["开始实验"]();Check(E.Read().sequence==0,"first unknown click only confirms");builder.actions["开始实验"]();Check(E.Read().sequence==1&&Count(E.Definitions[0].item)==1,"confirmed UI runs one group and unlocks valid recipe");builder.actions["开始实验"]();Check(E.Read().sequence==1,"destroyed UI callbacks cannot resubmit");
+   Reset();UnityEngine.GUILayout.press="获取所选配方合法材料一组";E.DrawTests();Check(E.Definitions[0].needs.All(k=>DarkCuisineKitchen.MaterialCount(k)==1),"F9 grant via shared inventory transaction with filled water");UnityEngine.GUILayout.press="强制本次研发成功（真实扣料与产出）";E.DrawTests();Check(E.Read().recent[0].forced&&Count(E.Definitions[0].item)==1&&E.Unlocked(E.Definitions[0].id),"F9 actual business force labeled");UnityEngine.GUILayout.press="重复上次请求，检测是否重复发放";E.DrawTests();Check(Count(E.Definitions[0].item)==1,"F9 real duplicate detection");}
+ static UnityEngine.Vector2 KitchenPos(){
+  var w=(CustomUIWindow)K.GetField("window",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
+  return w==null||!w.IsAlive?default:w.Rect.anchoredPosition;
+ }
+ static UnityEngine.Vector2 LabPos(){
+  var t=typeof(DarkCuisineLaboratoryUI);
+  var w=(CustomUIWindow)t.GetField("window",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
+  return w==null||!w.IsAlive?default:w.Rect.anchoredPosition;
+ }
+ static void DragTo(float x,float y){
+  var w=(CustomUIWindow)K.GetField("window",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
+  if(w==null||!w.IsAlive){var t=typeof(DarkCuisineLaboratoryUI);w=(CustomUIWindow)t.GetField("window",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);}
+  if(w!=null&&w.IsAlive)w.Rect.anchoredPosition=new UnityEngine.Vector2(x,y);
+ }
+ static void WorkbenchPosition(){
+  Reset();var station=Stock("station");station.identifier="dc_kitchen_station";
+  // 真正首次打开：共享位置为空，应居中（anchoredPosition 归零）。
+  Check(DarkCuisineKitchen.Open(station),"position fixture first open");
+  Check(KitchenPos().x==0&&KitchenPos().y==0,"first open centers the workbench");
+  // 玩家拖动窗口到非中心位置。
+  DragTo(-200f,-120f);
+  // 常规制作 → 料理研发：位置必须保持。
+  CustomUIManager.last.actions["料理研发"]();
+  var afterLab=LabPos();
+  Check(afterLab.x==-200f&&afterLab.y==-120f,"常规制作 → 料理研发 keeps dragged position");
+  // 料理研发 → 研发图鉴：位置必须保持。
+  CustomUIManager.last.actions["研发图鉴"]();
+  Check(LabPos().x==-200f&&LabPos().y==-120f,"料理研发 → 研发图鉴 keeps dragged position");
+  // 研发图鉴 → 常规制作：位置必须保持。
+  CustomUIManager.last.actions["常规制作"]();
+  Check(KitchenPos().x==-200f&&KitchenPos().y==-120f,"研发图鉴 → 常规制作 keeps dragged position");
+  // 三页面反复来回切换，位置始终不变。
+  for(int i=0;i<4;i++){
+   CustomUIManager.last.actions["料理研发"]();
+   CustomUIManager.last.actions["研发图鉴"]();
+   CustomUIManager.last.actions["常规制作"]();
+   Check(KitchenPos().x==-200f&&KitchenPos().y==-120f,"repeated switching keeps position ("+(i+1)+")");
+  }
+  // 真正关闭整个工作台后再次打开，应恢复首次居中默认行为。
+  DarkCuisineLaboratoryUI.Close();
+  DarkCuisineKitchen.CloseForSaveChange();
+  var fresh=Stock("station");fresh.identifier="dc_kitchen_station";
+  Check(DarkCuisineKitchen.Open(fresh),"position fixture reopen");
+  Check(KitchenPos().x==0&&KitchenPos().y==0,"reopen after true close centers again");
+
+  // 自由拖拽：工作台窗口应通过 allowFreeDrag=true 进入自由拖拽模式（不被 Constrain 钳制）。
+  int fitsBefore=DarkCuisineUI.freeDragFits;
+  DragTo(-2000f,-1500f); // 拖到远超屏幕左/下边缘（部分甚至全部出屏）
+  CustomUIManager.last.actions["料理研发"]();
+  Check(LabPos().x==-2000f&&LabPos().y==-1500f,"off-screen drag keeps exact coordinate across page switch");
+  Check(DarkCuisineUI.freeDragFits>fitsBefore,"workbench pages opt into free-drag (allowFreeDrag)");
+  CustomUIManager.last.actions["研发图鉴"]();
+  Check(LabPos().x==-2000f&&LabPos().y==-1500f,"off-screen position persists through encyclopedia switch");
+  CustomUIManager.last.actions["常规制作"]();
+  Check(KitchenPos().x==-2000f&&KitchenPos().y==-1500f,"off-screen position persists back to kitchen page");
+ }
 }
 
 

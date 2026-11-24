@@ -35,6 +35,9 @@ public class Blueprint{public string identifier;}
 public class Client{public Blueprint blueprint=new(){identifier="dc_neighbour_chef"};public Blueprint GetClientBlueprint()=>blueprint;}
 public class PlayerStore{
  public static PlayerStore Instance=new();public Client currentClientInstance=new();public int calls,fail;public List<string> logs=new();
+ // HasInstance mirrors the real game's plain field check (instance != null); it does NOT lazily
+ // construct. Used by DeliverPending/Deliver to gate on "a shop save exists" before reading mod data.
+ public static bool HasInstance=>Instance!=null;
  public bool TryAddDirectSellingItemToTable(GameItem item,bool owned,bool stolen,bool ignore,int heat){
   calls++;if(!owned||stolen||!ignore||heat!=0)throw new Exception("invalid delivery flags");
   if(fail==1)throw new Exception("before placement");var target=EmporiumEntry.Instance.frontInvinvElement;
@@ -44,7 +47,8 @@ public class PlayerStore{
 }
 public static class ModHelper{
  public static Dictionary<string,int> values=new();public static Dictionary<string,PaperBookData> books=new();public static GameItemElement lastSpawn;public static bool spawnFails;
- public static int GetModDataInt(string mod,string key,int fallback)=>values.TryGetValue(key,out var value)?value:fallback;
+ public static int getModDataIntCalls;public static void ResetProbe(){getModDataIntCalls=0;}
+ public static int GetModDataInt(string mod,string key,int fallback){getModDataIntCalls++;return values.TryGetValue(key,out var value)?value:fallback;}
  public static void SetModDataInt(string mod,string key,int value){values[key]=value;}
  public static void RegisterPaperBook(string mod,PaperBookData book){books[book.id]=book;}
  public static void RemovePaperBooks(string mod){books.Clear();}
@@ -96,6 +100,27 @@ class Program{
   Set("counter_letter_migration_v1",0);legacy.pinned=true;DarkCuisineCounterLetters.MigrateLegacy();Check(legacy.parentInventory==main,"pinned legacy papers stay protected");
   Set("story_dependency_threat_pending",1);var saved=EmporiumEntry.Instance.frontInvinvElement;EmporiumEntry.Instance.frontInvinvElement=null;DarkCuisineStoryEvents.DeliverPending();Check(Get("story_dependency_threat_pending")==1,"missing counter leaves delivery pending");EmporiumEntry.Instance.frontInvinvElement=saved;
   ModHelper.spawnFails=true;DarkCuisineStoryEvents.DeliverPending();Check(Get("story_dependency_threat_pending")==1,"missing paper registration leaves delivery pending");ModHelper.spawnFails=false;
+
+  // ---- HasInstance readiness: not-ready must NOT read ModDataStore ----
+  Set("story_praise_pending",1); // queue a letter that would otherwise deliver
+  PlayerStore.Instance=null;      // simulate "no shop save yet" (pre-load / init window)
+  ModHelper.ResetProbe();
+  DarkCuisineStoryEvents.DeliverPending();
+  Check(ModHelper.getModDataIntCalls==0,"not-ready: DeliverPending does not read ModDataStore");
+  Check(Get("story_praise_pending")==1,"not-ready: pending letter is preserved, not consumed");
+  ModHelper.ResetProbe();
+  DarkCuisineOriginalEvents.Deliver();
+  Check(ModHelper.getModDataIntCalls==0,"not-ready: OriginalEvents.Deliver does not read ModDataStore");
+  ModHelper.ResetProbe();
+  DarkCuisineMelonDoorNote.DeliverPending();
+  Check(ModHelper.getModDataIntCalls==0,"not-ready: MelonDoorNote.DeliverPending does not read ModDataStore");
+
+  // ---- HasInstance readiness: ready still delivers normally ----
+  PlayerStore.Instance=new PlayerStore(); // restore shop-save state
+  Set("story_praise_pending",1);
+  DarkCuisineStoryEvents.DeliverPending();
+  Check(Get("story_praise_pending")==0,"ready: pending praise letter is delivered normally");
+
   DarkCuisineMelonDoorNote.Unregister();DarkCuisineStoryEvents.Unregister();Check(!DarkCuisineCounterLetters.Deliver("food_praise_note"),"disabled letters stop delivery without consuming saved pending");
  }
 }

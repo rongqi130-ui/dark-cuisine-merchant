@@ -36,17 +36,17 @@ public static partial class DarkCuisineExperiments {
  public static bool IsDark(string id){var d=Find(id);return d!=null&&d.kind!="正常料理";}
  public static bool IsHappy(string id){var d=Find(id);return d!=null&&d.dependency;}
  public static string[] Ingredients(string id){var d=Find(id);return d==null?null:d.needs;}
- public static string FoodName(string id){if(id==FailedItem)return "失败实验品";var d=Find(id);return d==null?null:d.name;}
- public static string Reaction(string id){if(id==FailedItem)return "这个实验结果……你确定要把它当菜端出来吗？";var d=Find(id);return d==null?null:d.reaction;}
+ public static string FoodName(string id){if(id==FailedItem)return "不可名状的料理";var d=Find(id);return d==null?null:d.name;}
+ public static string Reaction(string id){if(id==FailedItem)return "这东西到底是什么做的？算了，至少还能吃。";var d=Find(id);return d==null?null:d.reaction;}
  public static bool MatchesMaterialId(string output,string physical){var needs=Ingredients(output);if(needs==null)return false;foreach(string n in needs){if(physical==Physical(n))return true;if(n=="rat"&&(physical==DarkCuisineRat.MeatId||physical=="raw_meat"||physical=="small_raw_meat"||physical=="morsel"||physical=="small_morsel"))return true;}return false;}
  public static string Physical(string key){var m=Main(key);if(m!=null)return m.item;var a=Aux(key);if(a!=null)return a.item;return key=="bottled_water"?key:"dc_ing_"+key;}
  public static string[] Needs(string main,string aux,string method){if(Main(main)==null||Aux(aux)==null||Array.IndexOf(Methods,method)<0)return null;return method=="boil"?new[]{main,aux,"bottled_water"}:new[]{main,aux};}
  public static void RegisterItems(ModItemDirectory dir){foreach(var d in Definitions){var captured=d;dir.Add(d.item,()=>Create(dir,captured));}dir.Add(FailedItem,()=>Create(dir,null));}
  static GameItem Create(ModItemDirectory dir,Definition d){
-  string name=d==null?"失败实验品":d.name,icon=d==null?"dc_burnt_rice":d.icon,template=d==null?"cup_noodle":d.template;
+  string name=d==null?"不可名状的料理":d.name,icon=d==null?"dc_burnt_rice":d.icon,template=d==null?"cup_noodle":d.template;
   var item=dir.Empty().SetName(name).SetSpriteAndShape("Items/items_food",template);
   // A native template remains usable even if mod artwork has not loaded yet.
   if(ModLoader.Mods!=null)foreach(var mod in ModLoader.Mods){if(mod==null||!mod.IsEnabled||mod.Manifest==null||mod.Manifest.ID!=Mod||mod.Sprites==null)continue;Sprite sprite;if(mod.Sprites.TryGetValue(icon,out sprite)&&sprite!=null){item.useSpriteFromMod=true;item.SetSprite(Mod,icon);}break;}
-  item.unitValue=d==null?1:d.value;item.shortDescription=d==null?"实验产物｜无法稳定融合的样品。几乎没有销售价值。":d.description;item.SetGameItemType("FOOD");FoodItemHelper.InitFoodItem(item,d==null?50:400,false,false);if(d!=null&&IsDark(d.item))DarkCuisineClassification.Mark(item);return item;
+  item.unitValue=d==null?8:d.value;item.shortDescription=d==null?"实验室意外产物｜无法归入任何已知菜谱的神秘料理。虽然卖相古怪，但仍可作为普通食品出售。":d.description;item.SetGameItemType("FOOD");FoodItemHelper.InitFoodItem(item,d==null?50:400,false,false);if(d!=null&&IsDark(d.item))DarkCuisineClassification.Mark(item);return item;
  }
 }

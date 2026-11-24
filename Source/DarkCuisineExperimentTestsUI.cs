@@ -8,7 +8,7 @@ public static partial class DarkCuisineExperiments {
   GUILayout.Label("实验室开发测试：强制结果会实际扣料、产出并保存到当前存档，全部标注 F9。请在测试存档使用。");developerEnabled=GUILayout.Toggle(developerEnabled,"启用实验室开发操作");if(!developerEnabled)return;
   for(int i=0;i<Definitions.Length;i++){int index=i;if(GUILayout.Button((selectedTest==index?"● ":"")+Definitions[i].name))selectedTest=index;}
   var d=Definitions[Math.Max(0,Math.Min(selectedTest,Definitions.Length-1))];
-  if(GUILayout.Button("查看全部实验定义")){var b=new StringBuilder();foreach(var x in Definitions)b.AppendLine(x.id+" | "+x.mainItem+" + "+x.auxItem+" | "+x.method+" | "+x.item+" | "+x.recipe+" | 成功率 "+x.successRate+" | "+x.kind+" | 风险 "+x.risk+" | 依赖 "+x.dependency);testMessage=b.ToString();}
+  if(GUILayout.Button("查看全部实验定义")){var b=new StringBuilder();foreach(var x in Definitions)b.AppendLine(x.id+" | "+x.mainItem+" + "+x.auxItem+" | "+x.method+" | "+x.item+" | "+x.recipe+" | "+x.kind+" | 风险 "+x.risk+" | 依赖 "+x.dependency);testMessage=b.ToString();}
   if(GUILayout.Button("获取所选配方合法材料一组")){int given=0;foreach(string need in d.needs){string failure;if(!DarkCuisineKitchen.TryProduce(Physical(need),new string[0],1,out failure)){testMessage="已获取 "+given+" 件；"+failure;break;}given++;testMessage="F9 已获取本组材料 "+given+" 件。";}Diagnostic(testMessage);}
   if(GUILayout.Button("强制本次研发成功（真实扣料与产出）"))DeveloperRun(d,Force.Success);
   if(GUILayout.Button("强制本次研发失败（真实扣料与产出）"))DeveloperRun(d,Force.Failure);

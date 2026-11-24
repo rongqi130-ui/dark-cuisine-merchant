@@ -33,6 +33,7 @@ public static class DarkCuisineMelonDoorNote {
  public static bool HasPending(){return registered&&(Get("door_pending")==1||Get("ripe_pending")==1);}
  public static void DeliverPending(){
   if(!registered)return;
+  if(!PlayerStore.HasInstance)return;
   if(Get("door_pending")==1&&DarkCuisineCounterLetters.Deliver(NoteId))Set("door_pending",0);
   if(Get("ripe_pending")==1&&DarkCuisineCounterLetters.Deliver(RipeNoteId))Set("ripe_pending",0);
  }

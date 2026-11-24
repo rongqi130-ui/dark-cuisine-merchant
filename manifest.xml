@@ -1,4 +1,4 @@
-<Mod><ID>dark.cuisine.merchant</ID><Name>黑暗料理商</Name><Author>rongqi130-ui</Author><ModVersion>0.9.74</ModVersion><Description>黑暗料理实验室：十道隐藏料理研发、连败保底、解锁量产与研发图鉴；接入原库存、FOOD 销售、独立依赖、食品案件和存档。</Description><GameVersions/><Prerequisites/><Assemblies><Assembly>DarkCuisineMerchant.dll</Assembly></Assemblies><Capabilities/></Mod>
+<Mod><ID>dark.cuisine.merchant</ID><Name>黑暗料理商</Name><Author>rongqi130-ui</Author><ModVersion>0.9.75</ModVersion><Description>黑暗料理实验室：十道隐藏料理研发、有效配方必成、无效配方产出「不可名状的料理」、解锁量产与研发图鉴；工作台三页自由拖拽并保持位置；接入原库存、FOOD 销售、独立依赖、食品案件和存档。</Description><GameVersions/><Prerequisites/><Assemblies><Assembly>DarkCuisineMerchant.dll</Assembly></Assemblies><Capabilities/></Mod>
 
 
 

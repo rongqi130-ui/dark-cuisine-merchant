@@ -1,3 +1,19 @@
+PASS full inventory keeps prop pending 0
+PASS full inventory keeps prop pending 1
+PASS full inventory keeps prop pending 2
+PASS full inventory keeps prop pending 3
+PASS full inventory keeps prop pending 4
+PASS full inventory keeps prop pending 5
+PASS full inventory keeps prop pending 6
+PASS full inventory keeps prop pending 7
+PASS full inventory keeps prop pending 8
+PASS full inventory keeps prop pending 9
+PASS all ten failed prop previews destroyed
+[DarkCuisine] Delivered prop log: injected prop log failure
+PASS log failure after committed prop cannot trigger duplicate retry
+[DarkCuisine] Betrayal prop: injected placement failure
+PASS prop insertion callback failure rolls back inserted item
+PASS successful retry delivers one prop
 PASS gift removes exactly three from one stack
 PASS gift consumes split stacks and removes empty objects
 PASS insufficient gift leaves stock unchanged
