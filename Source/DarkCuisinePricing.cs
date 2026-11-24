@@ -106,7 +106,7 @@ public static class DarkCuisinePricing {
   {"dc_ing_rat_mince",90},
   {"dc_ing_rat_patty",90},
  };
- public static int BaseValue(string id){var laboratory=DarkCuisineExperiments.Find(id);if(laboratory!=null)return laboratory.value;if(id==DarkCuisineExperiments.FailedItem)return 1;int value;return id!=null&&Values.TryGetValue(id,out value)?value:25;}
+ public static int BaseValue(string id){var laboratory=DarkCuisineExperiments.Find(id);if(laboratory!=null)return laboratory.value;if(id==DarkCuisineExperiments.FailedItem)return 8;int value;return id!=null&&Values.TryGetValue(id,out value)?value:25;}
  public static void RefreshOwned(){try {var e=EmporiumEntry.Instance;if(e==null)return;Refresh(e.invElement);Refresh(e.frontInvinvElement);Refresh(e.backInvinvElement);}catch(Exception ex){Debug.LogWarning("[DarkCuisine] Price migration skipped: "+ex.Message);}}
  static void Refresh(GameInventory inventory){if(inventory==null||inventory.childItems==null)return;foreach(var item in inventory.childItems){if(item==null||string.IsNullOrEmpty(item.identifier)||!GeneralHelper.IsItemOwned(item))continue;int old;int value;if(!Previous.TryGetValue(item.identifier,out old)||!Values.TryGetValue(item.identifier,out value))continue;int prior;bool old055=Previous055.TryGetValue(item.identifier,out prior)&&item.unitValue==prior;if(old055||item.unitValue==old||(item.identifier.StartsWith("dc_food_")&&item.unitValue==250)||(item.identifier=="dark_cuisine_rat_soup"&&item.unitValue==200)||(item.identifier=="dark_cuisine_fruit_milk"&&item.unitValue==180)||(item.identifier=="dark_cuisine_cheese_soup"&&item.unitValue==230))item.unitValue=value;}}
 }

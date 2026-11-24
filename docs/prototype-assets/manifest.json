@@ -1,0 +1,26 @@
+[
+  {
+    "path": "docs/prototype-assets/447aa4f03398d0b6.png",
+    "format": "png",
+    "size_bytes": 369768,
+    "dimensions": [
+      512,
+      506
+    ],
+    "usage": "__dcIngredientSheet",
+    "occurrences": 1,
+    "sha256": "447aa4f03398d0b626eb2bb9bbf9636dc4add5f0308cf4449b8a3cfea34fc5f4"
+  },
+  {
+    "path": "docs/prototype-assets/f258540579cc59e6.png",
+    "format": "png",
+    "size_bytes": 52957,
+    "dimensions": [
+      256,
+      256
+    ],
+    "usage": "Embedded prototype image; inspect reference before use",
+    "occurrences": 1,
+    "sha256": "f258540579cc59e66fd1c7aa81d1c40b963909bc12bd438bc7941a2d1d43c539"
+  }
+]

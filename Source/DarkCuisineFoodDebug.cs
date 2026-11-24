@@ -15,7 +15,7 @@ public static class DarkCuisineFoodDebug {
   Add(foods,"dark_cuisine_cheese_soup","芝士肉汤",false);
   foreach(var r in DarkCuisineRecipes.recipes)Add(foods,"dc_food_"+r.id,r.name,false);
   foreach(var d in DarkCuisineExperiments.Definitions)Add(foods,d.item,d.name,true);
-  Add(foods,DarkCuisineExperiments.FailedItem,"失败实验品",true);
+  Add(foods,DarkCuisineExperiments.FailedItem,"不可名状的料理",true);
   return foods;
  }
  static void Add(List<Food> foods,string id,string name,bool experimental){foods.Add(new Food{id=id,name=name,experimental=experimental,kind=DarkCuisineClassification.IsHappy(id)?"快乐":DarkCuisineClassification.IsDark(id)?"黑暗":id==DarkCuisineExperiments.FailedItem?"失败品":"正常"});}

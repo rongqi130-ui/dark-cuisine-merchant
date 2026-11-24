@@ -81,8 +81,7 @@ PASS settlement debits and closes only once
 PASS insufficient cash never charges or closes the case
 PASS compliant remedy completes without punishment
 PASS ingredient case orders targeted search rather than rotating to compensation or vandalism
-PASS wrongly linked evidence is revoked and exact traceable settlement returned
-PASS repeating appeal cannot duplicate a repayment
+PASS removed examine command cannot refund a settled case
 PASS explaining without records never invents legal proof or removes valid facts
 PASS repeat explanation cannot repeatedly lower evidence
 PASS old remedy debt and inspection order migrate with deadlines and used deferral
@@ -126,8 +125,8 @@ PASS Wild suppression reduces risk and retains verified physical evidence
 PASS Wild delay moves schedule without deleting transactions or proof
 PASS obsolete hiding action cannot consume a preparation opportunity or complete a search
 PASS search confirmation removes stock once without additional fine
-PASS evidence copied to unrelated case is revoked locally without erasing original case
-PASS ingredient explanation comes from registered recipe rather than invented receipts
+PASS removed evidence challenge cannot alter factual records
+PASS removed explanation command is inert
 PASS existing real happy-food dependency rises to level five
 PASS dependency visitor keeps identity and existing name-your-price behavior
 PASS dependency still has two grace days then natural recovery
@@ -394,4 +393,4 @@ PASS confirmation reads current post-hiding inventory
 PASS completed inspection cannot replay evidence
 PASS confiscation awaits confirmation without dedicated hiding choice
 PASS unconfirmed confiscation persists over load
-TOTAL 393
+TOTAL 392

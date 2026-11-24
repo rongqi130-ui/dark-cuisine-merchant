@@ -5,22 +5,34 @@ using UnityEngine.UI;
 
 public static class DarkCuisineUI {
  static readonly List<CustomUIWindow> windows=new List<CustomUIWindow>();
+ // Windows that may be dragged freely off-screen (the workbench pages). They are
+ // still scaled to fit the viewport, but their position is never clamped back.
+ static readonly HashSet<CustomUIWindow> freeDrag=new HashSet<CustomUIWindow>();
  public static Vector2 Viewport(CustomUIWindow window){
   if(window!=null&&window.Rect!=null){var canvas=window.Rect.GetComponentInParent<Canvas>();if(canvas!=null){var root=canvas.rootCanvas.transform as RectTransform;if(root!=null&&root.rect.width>0&&root.rect.height>0)return root.rect.size;}}
   return new Vector2(1920f,Screen.width>0?1920f*Screen.height/Screen.width:1080f);
  }
  public static float Height(CustomUIWindow window,float preferred,float minimum){return Math.Max(minimum,Math.Min(preferred,Viewport(window).y-48f));}
  internal static float Scale(float width,float height,Vector2 available){return Math.Max(.1f,Math.Min(1f,Math.Min((available.x-48f)/Math.Max(1f,width),(available.y-48f)/Math.Max(1f,height))));}
- public static void FitWindow(CustomUIWindow window,float offset){
-  if(window==null||!window.IsAlive||window.Rect==null)return;if(!windows.Contains(window))windows.Add(window);
-  window.SetPosition(new Vector2(offset,0f));Constrain(window);
- }
- static void Constrain(CustomUIWindow window){
+ // Resize only: fit the window's scale to the viewport. Position is untouched.
+ static void ScaleToViewport(CustomUIWindow window){
   var rect=window.Rect;if(rect==null)return;var available=Viewport(window);float scale=Scale(rect.sizeDelta.x,rect.sizeDelta.y,available);rect.localScale=new Vector3(scale,scale,1f);
+ }
+ public static void FitWindow(CustomUIWindow window,float offset,bool allowFreeDrag=false){
+  if(window==null||!window.IsAlive||window.Rect==null)return;
+  if(!windows.Contains(window))windows.Add(window);
+  if(allowFreeDrag)freeDrag.Add(window);else freeDrag.Remove(window);
+  window.SetPosition(new Vector2(offset,0f));
+  if(allowFreeDrag)ScaleToViewport(window);else Constrain(window);
+ }
+ // Scale + clamp position so the window stays fully on-screen (used by other
+ // mod windows such as the report and the market).
+ static void Constrain(CustomUIWindow window){
+  var rect=window.Rect;if(rect==null)return;ScaleToViewport(window);var available=Viewport(window);float scale=Scale(rect.sizeDelta.x,rect.sizeDelta.y,available);
   float x=Math.Max(0f,(available.x-rect.sizeDelta.x*scale)*.5f-24f),y=Math.Max(0f,(available.y-rect.sizeDelta.y*scale)*.5f-24f);
   var position=rect.anchoredPosition;window.SetPosition(new Vector2(Math.Max(-x,Math.Min(x,position.x)),Math.Max(-y,Math.Min(y,position.y))));
  }
- public static void Tick(){for(int i=windows.Count-1;i>=0;i--){var window=windows[i];if(window==null||!window.IsAlive){windows.RemoveAt(i);continue;}if(window.IsVisible)Constrain(window);}DarkCuisineLedger.RefreshCash();DarkCuisinePenalty.RefreshView();}
+ public static void Tick(){for(int i=windows.Count-1;i>=0;i--){var window=windows[i];if(window==null||!window.IsAlive){windows.RemoveAt(i);freeDrag.Remove(window);continue;}if(window.IsVisible){if(freeDrag.Contains(window))ScaleToViewport(window);else Constrain(window);}}DarkCuisineLedger.RefreshCash();DarkCuisinePenalty.RefreshView();}
  public static void Wrap(CustomUIElement element,string value,float width){
   if(element==null||!element.IsAlive)return;value=value??"";element.SetText(value);float h=EstimatedHeight(value,width);
   if(element.text!=null){element.text.enableAutoSizing=false;element.text.fontSize=20f;element.text.enableWordWrapping=true;float preferred=element.text.GetPreferredValues(value,Math.Max(80f,width),0f).y;h=Math.Max(h,preferred+12f);}

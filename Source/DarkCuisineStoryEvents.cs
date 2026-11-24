@@ -74,12 +74,20 @@ public static class DarkCuisineStoryEvents {
  public static int BetrayalIndex(){int i=Get("betrayal_scene",0);return i>=0&&i<BetrayIds.Length?i:0;}
  public static void DeliverPending(){
   if(!registered)return;
+  // PlayerStore only exists once a shop save is loaded; reading mod data before then
+  // triggers PlayerStore's lazy constructor, whose GameGridInventory depends on the
+  // not-yet-ready TreeNodeRender and throws NullReferenceException.
+  // Use PlayerStore.HasInstance (plain field check, no lazy construction) as the
+  // readiness signal instead of StoreStation.Instance (which is itself lazy and
+  // therefore never null, so a null check there is ineffective).
+  if(!PlayerStore.HasInstance)return;
   try{Deliver(Praise,"praise_pending");Deliver(Concern,"concern_pending");Deliver(Threat,"threat_pending");Deliver(DependencyThreat,"dependency_threat_pending");
    if(Get("betrayal_pending",0)==1){int i=Get("betrayal_scene",0);if(i<0||i>=BetrayIds.Length)i=0;Deliver(BetrayIds[i],"betrayal_pending");}
    if(Get("betrayal_prop_pending",0)==1&&DarkCuisineBetrayalProps.TryDeliver(BetrayalIndex()))Set("betrayal_prop_pending",0);}
   catch(Exception e){Debug.LogWarning("[DarkCuisine] Note delivery failed: "+e);}
  }
  internal static void Deliver(string id,string pending){
+  if(!PlayerStore.HasInstance)return;
   if(Get(pending,0)==1&&DarkCuisineCounterLetters.Deliver(id))Set(pending,0);
  }
 }
